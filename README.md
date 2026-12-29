@@ -7,5 +7,5 @@ Kreslení prémiových kostek 32 × 64 do hry Do-Mi-Oh-YEAH! Funguje na počíta
 - Fotka se převádí přímo v prohlížeči (32 × 64 bodů, 32 barev), nikam se neposílá.
 - Rozkreslená kostka je v prohlížeči pod klíčem `dmp1`, vlastní razítka a nastavení pod `atelier2`.
 - Adresa hry je nahoře ve skriptu (`GAME`).
-- Do Velkého Do-Miss se kostka zatím posílá přes Ateliér ve hře (zkopírovat kód, vložit, odeslat).
+- Napojení na Velké Do-Miss je vypnuté (Karel 29. 12. 2026). Poslední verze s ním je commit b208a77.
 - Předchozí mobilní verze je v historii repa (commit 707fd10).

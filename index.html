@@ -234,9 +234,8 @@ ${FXP.filter(([k])=>S.fx.some(f=>KEY[f]==k)).map(([k,l,s])=>`<b>${l}</b>${s.map(
 ${ch('ln',[[24,'Kulatá'],[6,'Šestihran'],[4,'Hranatá']],S.lat.n)}${sl('lk','Velikost',.5,1.4,.05,S.lat.k)}${sl('lh','Výška',.4,1.6,.05,S.lat.h)}${sl('lt','Náklon',-30,30,1,S.lat.t)}<b>Barva</b>${palH('lc',S.lat.c)}<b>Barva pásku</b>${palH('l2',S.lat.c2)}<small>Hra 3D věci z Ateliéru zatím neumí. Tvar jde v kódu kostky ke Yomikovi.</small><button id="lo">${S.lat.on?'Sundat z kostky':'Nasadit na kostku'}</button>`,
 'Nápad':()=>`<h2>Napiš Yomikovi nápad</h2><label for="nk">O čem to je</label><select id="nk">${['Nový efekt','Úprava Ateliéru','Funkce teček','Věc na kostku'].map(x=>`<option${x==S.note.k?' selected':''}>${x}</option>`).join('')}</select><label for="nt">Nápad</label><textarea id="nt" rows="4" maxlength="500" placeholder="Třeba: kostka, která se při bouřce rozsvítí">${esc(S.note.t)}</textarea><button class="go" id="ns">Zkopírovat zprávu i s kostkou</button><small>Zprávu pak vlož Yomikovi do hry, do berušky 🐞 v chatu.</small>`,
 'Hotovo':()=>`<h2>Kostka je hotová?</h2><label for="my">Poznámka pro Yomika</label><textarea id="my" rows="4" maxlength="600" placeholder="Z jakého materiálu má být, co má dělat a s čím si nevíš rady">${esc(S.msg)}</textarea><button class="go" id="cc">Zkopírovat kód kostky</button><small>Kresba se sama ukládá v tomhle prohlížeči. Kód pošli Yomikovi, poznámka jde v něm.</small>
-${DM!=null?`<div class="msg"><b>Velké Do-Miss</b>${DM?'<br>Téma: '+esc(DM):''}<br>Zkopíruj kód, otevři Ateliér ve hře, dole v Hotovo ho vlož, načti a odešli.<br><button id="dmgo" style="margin-top:8px">Otevřít Ateliér ve hře</button></div>`:''}
+
 <label for="ct">Vložit kód a načíst</label><textarea id="ct" rows="3" spellcheck="false" placeholder="DMP1.…"></textarea><button id="cl">Načíst kód</button>`};
-let DM=null;
 const copy=async(s,ok)=>{try{await navigator.clipboard.writeText(s);toast(ok)}catch(e){S.tab='Hotovo';tabs();panel();$('ct').value=s;$('ct').select();toast('Zkopíruj text ručně z políčka')}};
 const tabs=()=>{$('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-pressed="${t==S.tab}">${t}</button>`).join('')};
 function mini(c,s,z){const x=c.getContext('2d');s.forEach((v,i)=>{const a=i%12,b=i/12|0;if(v!==T&&v!==''){x.fillStyle=typeof v=='string'?v:PAL[v];x.fillRect(a*z,b*z,z,z)}else if(z>1){x.fillStyle=(a+b)%2?'#2a2017':'#33281d';x.fillRect(a*z,b*z,z,z)}})}
@@ -256,7 +255,7 @@ $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
  else if(d.fx)S.fx=S.fx.includes(d.fx)?S.fx.filter(k=>k!=d.fx):S.fx.concat(d.fx);
  else if(d.lp){L.r=LAT[d.lp].slice();L.on=true}else if(d.ln)L.n=+d.ln;else if(d.lc!=null)L.c=+d.lc;else if(d.l2!=null)L.c2=+d.l2;else if(b.id=='lo')L.on=!L.on;
  else if(b.id=='ns'){if(!S.note.t.trim()){toast('Nejdřív něco napiš');return}copy(`${S.note.k}: ${S.note.t.trim()}\n\nKostka: ${code()}`,'Zpráva je zkopírovaná');return}
- else if(b.id=='cc'){copy(code(),'Kód je zkopírovaný');return}else if(b.id=='dmgo'){save();location.href=GAME+'/atelier.html?dm=1';return}
+ else if(b.id=='cc'){copy(code(),'Kód je zkopírovaný');return}
  else if(b.id=='cl'){const q=JSON.stringify(S);snap();try{unpack($('ct').value);toast('Kód je načtený')}catch(e){un.pop();ub();Object.assign(S,JSON.parse(q));PAL=S.pal;toast('Kód nejde načíst. Musí být celý a začínat DMP1.');return}}
  save();panel();paint()};
 $('panel').onpointerdown=e=>{if(e.target.id=='ci')snap()};
@@ -271,7 +270,5 @@ $('undo').onclick=undo;$('redo').onclick=redo;$('new').onclick=()=>{ph=null;snap
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&(k=='z'||k=='y')){e.preventDefault();k=='y'||e.shiftKey?redo():undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;const t=TOOLS.find(t=>t[2].toLowerCase()==k);if(t&&!ph){setTool(t[0]);paint()}});
 if(first&&!TOOLS.some(q=>q[0]==S.tool))S.tool='pen';if(!V[S.tab]||/[?&]dm=1/.test(location.search))S.tab=/dm=1/.test(location.search)?'Hotovo':'Barvy';
 setTool(S.tool);tabs();panel();bar();ub();paint();
-// běží Velké Do-Miss? (jen čtení, stejně jako ve starém Ateliéru)
-fetch('https://do-mi-oh-yeah-b85ca-default-rtdb.europe-west1.firebasedatabase.app/dm/c.json').then(q=>q.json()).then(c=>{if(c&&!c.done&&c.a===1&&typeof c.sub=='number'&&Date.now()<c.sub){DM=String(c.th||'').slice(0,80);if(S.tab=='Hotovo')panel()}}).catch(()=>{});
 const ro=new ResizeObserver(()=>paint());ro.observe($('desk'));requestAnimationFrame(frame);
 }</script></body></html>
