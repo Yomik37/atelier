@@ -4,6 +4,7 @@ Kreslení prémiových kostek 32 × 64 do hry Do-Mi-Oh-YEAH! Funguje na počíta
 
 - Kostka se ukládá jako kód `DMP1.…`, který čte hra (`public/prem.js`). Základ kódu se nesmí změnit jen na jedné straně.
 - Co hra zatím neumí, je v kódu navíc v poli `x` a hra ho přeskočí: `f` nové efekty, `d` pohyb teček, `n` popis funkce teček, `l` 3D věc.
+- Fotka se převádí přímo v prohlížeči (32 × 64 bodů, 32 barev), nikam se neposílá.
 - Rozkreslená kostka je v prohlížeči pod klíčem `dmp1`, vlastní razítka a nastavení pod `atelier2`.
 - Adresa hry je nahoře ve skriptu (`GAME`).
 - Do Velkého Do-Miss se kostka zatím posílá přes Ateliér ve hře (zkopírovat kód, vložit, odeslat).
