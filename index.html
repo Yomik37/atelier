@@ -1,300 +1,60 @@
 <!DOCTYPE html>
-<html lang="cs">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ateliér – prémiová kostka · Do-Mi-Oh-YEAH!</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Inter:wght@400;600&display=swap">
 <style>
-/* (3.1.1) the Atelier made for the phone: the domino fills the screen and nothing scrolls while drawing; one finger draws, two fingers
-   zoom and pan, a two-finger tap undoes; five tools below (the rest under Další); the tabs Kreslit / Tečky / Efekty / Hotovo.
-   The code (DMP1.…), the palette of 32 colours and the renderer stay the same as before (prem.js reads the same code). */
-:root{color-scheme:dark;--bg:#1d1611;--card:#2a2017;--line:#3a2d20;--ink:#f3ead8;--dim:#c9b89a;--gold:#f4d27a}
+:root{color-scheme:dark;--bg:#1d1611;--card:#2a2017;--line:#4a3a2a;--ink:#f3ead8;--dim:#cdbd9f;--gold:#f4d27a}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{margin:0;height:100%;overflow:hidden;background:#120d09;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overscroll-behavior:none}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fredoka,system-ui,sans-serif;font-weight:600;margin:0}h1{font-size:23px}h2{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:11px;background:var(--card);padding:6px 12px}
+button[aria-pressed=true]{background:var(--gold);color:#1d1611;border-color:var(--gold);font-weight:600}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}p{margin:0}small{font-size:13px;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.app{max-width:480px;height:100vh;height:100dvh;height:var(--vh,100dvh);margin:0 auto;background:var(--bg);display:flex;flex-direction:column;position:relative;overflow:hidden}
-.top{display:flex;align-items:center;gap:6px;padding:10px 10px 6px}
-.tabs{display:flex;gap:4px;flex:1;background:var(--card);border-radius:14px;padding:3px}
-.tabs button{flex:1;min-height:40px;border:0;border-radius:11px;background:none;color:var(--dim);font-weight:700;font-size:13px}
-.tabs button[aria-pressed=true]{background:var(--gold);color:#1d1611}
-.ib{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
-.ib:disabled{opacity:.35}.ib[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}.ib svg{width:22px;height:22px}
-.sub{display:flex;gap:6px;padding:0 10px 6px;align-items:center}.sub .sp{flex:1}
-.zoom{font-size:12px;color:var(--dim);min-width:44px;text-align:center}
-.board{position:relative;flex:1;min-height:0;margin:0 10px;border-radius:16px;background:#120d09;overflow:hidden;touch-action:none}
-.board>canvas{position:absolute;inset:0;width:100%;height:100%}
-.loupe{position:absolute;width:112px;height:112px;border-radius:56px;border:3px solid var(--gold);box-shadow:0 6px 18px #000a;overflow:hidden;pointer-events:none;background:#000}
-.loupe canvas{position:absolute;inset:0;width:100%;height:100%}
-.loupe::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:2px solid #fff;box-shadow:0 0 0 1px #000}
-.thumb{position:absolute;right:8px;top:8px;width:46px;height:88px;border-radius:9px;border:2px solid var(--gold);background:#0008;padding:0;overflow:hidden;box-shadow:0 4px 12px #000a}
-.thumb canvas{width:100%;height:100%;display:block}
-.coach{position:absolute;left:10px;right:64px;bottom:10px;background:#0e0a07e6;border:1px solid #6a5236;border-radius:12px;padding:8px 10px;font-size:12px;color:var(--dim);margin:0}
-.opt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px 0;font-size:13px;color:var(--dim)}
-.opt button{min-height:36px;min-width:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:2px 8px}
-.opt button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
-.opt input[type=text]{min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 8px;width:8em}
-.colors{display:flex;gap:8px;align-items:center;padding:8px 10px 4px}
-.cur{width:48px;height:48px;flex:none;border-radius:24px;border:3px solid var(--ink);box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--gold);padding:0}
-.rec{display:flex;gap:6px;flex:1}
-.rec button{flex:1;max-width:40px;aspect-ratio:1;border-radius:10px;border:1px solid #4a3a2a;padding:0}
-.tools{display:flex;gap:6px;padding:4px 10px 12px}
-.tools button{flex:1;min-height:56px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0}
-.tools button svg{width:22px;height:22px}
-.tools button[aria-pressed=true]{background:var(--gold);color:#1d1611;border-color:var(--gold)}
-.chk{background:repeating-conic-gradient(#888 0 25%,#ddd 0 50%) 0 0/10px 10px!important}
-.sheet{position:absolute;inset:0;background:#0009;display:flex;align-items:flex-end;z-index:5}
-.sheet>div{width:100%;max-height:88%;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:16px 14px 18px;display:flex;flex-direction:column;gap:12px;animation:up .2s ease-out}
-@keyframes up{from{transform:translateY(40px);opacity:0}}
-.sheet h2{margin:0;font:700 18px Fredoka,sans-serif}
-.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:7px}
-.pal button{aspect-ratio:1;border-radius:10px;border:1px solid #4a3a2a;padding:0;position:relative}
-.pal button[aria-pressed=true]{border:3px solid var(--gold)}
-.pal button.own::after{content:"";position:absolute;right:3px;top:3px;width:7px;height:7px;border-radius:4px;background:var(--gold);box-shadow:0 0 0 1px #000}
-.ownadd{aspect-ratio:1;border-radius:10px;border:2px dashed var(--gold);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--gold);position:relative;overflow:hidden;cursor:pointer}
-.ownadd input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.more{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.more button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:#3a2d20;font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px}
-.more button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}.more button svg{width:22px;height:22px}
-.page{flex:1;min-height:0;overflow-y:auto;padding:6px 16px 20px;display:flex;flex-direction:column;gap:14px}
-.big{display:flex;justify-content:center;padding:10px 0;background:radial-gradient(ellipse at 50% 40%,#5a4026,#1d1611 70%);border-radius:18px}
-.big canvas{width:128px;height:256px}
-.lab{margin:0;font-size:12px;color:var(--dim)}
-.segs{display:flex;gap:6px;flex-wrap:wrap}
-.segs button{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:13px}
-.segs button[aria-pressed=true]{border:2px solid var(--gold);color:var(--gold)}
-.stamp{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;max-width:300px}.stamp button{aspect-ratio:1;border-radius:7px;border:1px solid #4a3a2a;background:#120d09;padding:0}
-.fxr{background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
-.fxr>label{display:flex;align-items:center;gap:10px;font-weight:700;min-height:36px}
-.fxr input[type=checkbox]{width:22px;height:22px;accent-color:#f4d27a}
-.fxr input[type=range],input[type=range]{width:100%;accent-color:#f4d27a}
-.sl{display:grid;grid-template-columns:6em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px;color:var(--dim)}.sl output{text-align:right}
-.colrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim)}
-input[type=color]{width:44px;height:36px;border:1px solid var(--line);border-radius:8px;background:none;padding:2px}
-.go{min-height:50px;border-radius:14px;border:0;background:var(--gold);color:#1d1611;font-weight:700;font-size:15px}
-.go2{min-height:50px;border-radius:14px;border:1px solid #6a5236;background:var(--card);font-weight:700}
-.toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-10px);background:#0e0a07ee;border:1px solid #6a5236;border-radius:14px;padding:9px 14px;font-size:14px;font-weight:600;opacity:0;transition:.2s;pointer-events:none;z-index:9;max-width:92%;text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-#pv{width:100%;height:auto;display:block;border-radius:14px;background:radial-gradient(ellipse at 50% 30%,#4a3521,#1d1611 75%)}
-textarea{width:100%;min-height:80px;font:12px/1.4 ui-monospace,Menlo,monospace;border-radius:12px;border:1px solid var(--line);background:#120d09;padding:10px;overflow-wrap:anywhere}
-details.code summary{cursor:pointer;color:var(--dim);font-size:13px;min-height:36px;display:flex;align-items:center}
-.modes{display:flex;gap:4px;margin:0 10px 6px;background:var(--card);border-radius:14px;padding:3px}
-.modes button{flex:1;min-height:36px;border:0;border-radius:11px;background:none;color:var(--dim);font-weight:700;font-size:12px}
-.modes button[aria-pressed=true]{background:#3a2d20;color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
-.nav{display:flex;align-items:center;gap:8px;margin:0 10px 6px}.nav b{flex:1;text-align:center;font-size:13px;color:var(--gold)}
-.nav button{width:44px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--gold);font-size:20px;font-weight:700}
-.sdone{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px;background:radial-gradient(ellipse at 50% 30%,#4a3521,#1d1611 75%);border-radius:14px}
-.sdone canvas{width:40px;height:80px;border-radius:6px;image-rendering:pixelated;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/8px 8px}
-.sdone canvas.on{outline:3px solid var(--gold)}
-#rowStrip{position:absolute;right:8px;top:104px;bottom:8px;width:46px;display:flex;flex-direction:column;align-items:center;gap:5px;overflow-y:auto;scrollbar-width:none}
-#rowStrip button{flex:none;width:24px;height:48px;padding:0;border-radius:5px;border:1px solid #6a5236;background:repeating-conic-gradient(#555 0 25%,#777 0 50%) 0 0/6px 6px;overflow:hidden}
-#rowStrip button[aria-current=true]{border:2px solid var(--gold);width:28px;height:56px}#rowStrip canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
-/* (3.1.2) the tools and colours always on the screen; only the drawing board gives up room */
-.top,.modes,.nav,.sub,.opt,.colors,.tools{flex:none}.board{min-height:120px}
-.dmb{background:var(--card);border:1px solid #6a5236;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-.dmb input{min-height:44px;border-radius:12px;border:1px solid var(--line);background:#120d09;padding:0 12px}
+</style></head><body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}header h1{margin-right:auto}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px 16px 24px}
+#tools{display:flex;gap:6px;overflow-x:auto}#tools button{flex:0 0 66px;display:grid;justify-items:center;gap:2px;padding:7px 2px;font-size:13px;min-height:58px}
+#tools svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#desk{background:#120d09;border-radius:16px;overflow:auto;height:min(62vh,620px);display:grid}#cv{margin:auto;display:block;touch-action:none;cursor:crosshair}
+#bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}#bar span{margin-left:auto}
+aside{display:grid;gap:12px;align-content:start}#pv{display:block;width:100%;height:300px;border-radius:16px;background:radial-gradient(circle at 50% 35%,#5b4028,#241a12 75%);touch-action:pan-y}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#tabs button{padding:6px 2px;font-size:15px}#tabs button:last-child{grid-column:span 2;border-color:var(--gold)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#1d1611;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+input[type=color]{width:52px;height:44px;padding:2px;border:1px solid var(--line);border-radius:11px;background:#1d1611}input[type=text]{width:100%;background:#1d1611;border:1px solid var(--line);border-radius:11px;padding:8px 10px;min-height:44px}#bar input{width:8em;background:var(--card)}
+.p{display:grid;gap:12px;background:var(--card);border-radius:16px;padding:14px}.p button{background:#1d1611}.p button[aria-pressed=true]{background:var(--gold)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pal{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}.pal button{min-height:0;aspect-ratio:1;padding:0;border-radius:9px}.p .pal button{background:var(--c)}.p .pal button[aria-pressed=true]{background:var(--c);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--gold)}
+label.s{display:grid;grid-template-columns:7em 1fr;gap:10px;align-items:center;min-height:44px}input[type=range]{width:100%;accent-color:var(--gold)}
+textarea,select{width:100%;background:#1d1611;border:1px solid var(--line);border-radius:11px;padding:10px;min-height:44px}
+.st{display:flex;flex-wrap:wrap;gap:6px}.st button{width:52px;height:52px;padding:5px}.st canvas,#se{width:100%;height:auto;display:block;image-rendering:pixelated}
+#se{max-width:228px;margin:auto;background:#120d09;touch-action:none;border-radius:8px;cursor:crosshair}
+.fx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.fx button{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left}
+#load{height:14px;border-radius:7px;background:#1d1611;overflow:hidden}#load i{display:block;height:100%;background:var(--gold)}
+#lat{display:block;width:100%;height:230px;background:#1d1611;border-radius:12px;touch-action:none;cursor:ew-resize}
+.go{background:var(--gold)!important;color:#1d1611;font-weight:600}.msg{border:1px solid var(--line);border-radius:12px;padding:10px;overflow-wrap:anywhere}
+@media(min-width:680px){main{grid-template-columns:142px minmax(0,1fr) 290px}#tools{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:visible}#desk{height:calc(100vh - 150px);min-height:480px}#pv{height:270px}}
+@media(min-width:1050px){main{grid-template-columns:142px minmax(0,1fr) 240px 350px}aside{display:contents}#pv{height:calc(100vh - 150px);min-height:480px}}
 </style>
-</head>
-<body>
-<div class="app" id="app">
-<div class="top">
-  <button type="button" class="ib" id="toGame" aria-label="Zpět do hry" title="Zpět do hry" style="width:auto;padding:0 10px;gap:4px;display:flex;align-items:center;font:700 13px inherit;color:#f4d27a"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Hra</button>
-  <div class="tabs" role="group" aria-label="Části Ateliéru">
-    <button type="button" data-tab="draw" aria-pressed="true">Kreslit</button><button type="button" data-tab="pips" aria-pressed="false">Tečky</button><button type="button" data-tab="fx" aria-pressed="false">Efekty</button><button type="button" data-tab="done" aria-pressed="false">Hotovo</button>
-  </div>
-</div>
-<div class="modes" id="modes" role="group" aria-label="Co kreslíš" hidden><button type="button" data-mode="8" hidden>Kresba 8 × 16</button><button type="button" data-mode="32">Prémiová 32 × 64</button><button type="button" data-mode="r" hidden>Řada</button></div>
-<div class="nav" id="nav" hidden><button type="button" id="navL" aria-label="Předchozí">‹</button><b id="navT"></b><button type="button" id="navR" aria-label="Další">›</button></div>
-<section id="pDraw" style="flex:1;display:flex;flex-direction:column;min-height:0">
-<div class="sub">
-  <button type="button" class="ib" id="undo" aria-label="Zpět" title="Zpět (ťukni dvěma prsty)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6L4 11l5 5"/><path d="M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
-  <button type="button" class="ib" id="redo" aria-label="Znovu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l5 5-5 5"/><path d="M20 11H10a5 5 0 0 0 0 10h3"/></svg></button>
-  <span class="sp"></span>
-  <button type="button" class="ib" id="lpB" aria-pressed="true" aria-label="Lupa pod prstem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
-  <button type="button" class="ib" id="mir" aria-pressed="false" aria-label="Zrcadlo do stran"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2"/><path d="M9 7L4 12l5 5zM15 7l5 5-5 5z"/></svg></button>
-  <button type="button" class="ib" id="gridB" aria-pressed="true" aria-label="Mřížka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="16" height="16"/><path d="M4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg></button>
-  <button type="button" class="ib" id="fit" aria-label="Celá kostka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-  <span class="zoom" id="zoomL">100 %</span>
-</div>
-<div class="board" id="board">
-  <canvas id="cv"></canvas>
-  <button type="button" class="thumb" id="thumb" aria-label="Náhled kostky – otevřít Hotovo"><canvas id="tc" width="92" height="176"></canvas></button>
-  <div class="loupe" id="loupe" hidden><canvas id="lc" width="112" height="112"></canvas></div>
-  <p class="coach" id="coach">Kresli jedním prstem. Dvěma prsty přibližuješ a posouváš, ťuknutím dvěma prsty vrátíš krok.</p>
-</div>
-<div class="opt" id="opt" hidden></div>
-<div class="colors">
-  <button type="button" class="cur" id="cur" aria-label="Aktuální barva – otevřít paletu"></button>
-  <div class="rec" id="rec"></div>
-</div>
-<div class="tools" id="tools"></div>
-</section>
-
-<section class="page" id="pPips" hidden>
-  <div class="big"><canvas id="bp1" width="128" height="256"></canvas></div>
-  <p class="lab">Tvar teček</p><div class="segs" id="pShape"></div>
-  <div id="stBox" hidden><p class="lab">Tvoje razítko – klepnutím zapínáš body (7 × 7)</p><div class="stamp" id="stamp"></div>
-    <div class="segs" style="margin-top:8px"><button type="button" id="stMir">Zrcadlit do stran</button><button type="button" id="stClr">Smazat razítko</button></div></div>
-  <p class="lab">Velikost teček <b id="pzL"></b></p><input type="range" id="pZ" min="1.6" max="4.5" step="0.1" aria-label="Velikost teček">
-  <p class="lab">Barva teček</p><div class="pal" id="pCol"></div>
-  <p class="lab">Barva půlicí čáry</p><div class="pal" id="dCol"></div>
-  <p class="lab">Hodnota na kostce (jen pro náhled)</p><div class="segs" id="pVal"></div>
-</section>
-<section class="page" id="pFx" hidden>
-  <div class="big"><canvas id="bp2" width="128" height="256"></canvas></div>
-  <p class="lab">Efekty se ve hře hýbou jen u kostek zblízka (pod lupou a v šatníku). Ve spirále je kostka v klidu.</p>
-  <div id="fxBox" style="display:flex;flex-direction:column;gap:10px"></div>
-</section>
-<section class="page" id="pDone" hidden>
-  <div id="sBox" hidden style="display:flex;flex-direction:column;gap:12px"><div class="sdone" id="sPrev"></div><p class="lab" id="sTxt"></p><button type="button" class="go" id="sBack">Hotovo – zpátky do hry</button></div>
-  <canvas id="pv" width="440" height="330" aria-label="Živý náhled kostky zblízka a ve spirále"></canvas>
-  <button type="button" class="go" id="copy">Zkopírovat kód kostky</button>
-  <p class="lab" id="msg" role="status"></p>
-  <div class="dmb" id="dmBox" hidden>
-    <b>🎨 Velké Do-Miss</b><span class="lab" id="dmTh"></span>
-        <button type="button" class="go2" id="dmSend">1. Zkopírovat kód kostky</button>
-    <button type="button" class="go2" id="dmGo" hidden>2. Otevřít Ateliér ve hře</button>
-    <span class="lab">Do soutěže se kostka zatím posílá z Ateliéru ve hře: dole v Hotovo otevři „Kód kostky“, vlož kód, načti ho a odešli.</span>
-  </div>
-  <details class="code"><summary>Kód kostky (vložit cizí kód a načíst)</summary>
-    <textarea id="code" spellcheck="false" aria-label="Kód kostky"></textarea>
-    <div class="segs" style="margin-top:8px"><button type="button" id="load">Načíst kód</button><span class="lab" id="len" style="align-self:center"></span></div>
-  </details>
-  <p class="lab">Kresba se průběžně ukládá v tomhle prohlížeči. Kód pošli správci hry, který ho přiřadí k diamantovému achievementu.</p>
-</section>
-<div class="sheet" id="sheet" hidden></div>
-<div class="toast" id="toast" role="status"></div>
-</div>
-
-<script>
-{
-const $ = id => document.getElementById(id);
-const GAME = "https://do-mi-oh-yeah.netlify.app";   // (29. 12. 2026) the Atelier has its own repo and address: every way back to the game goes here
-// (3.1.2) the real height of the window (some phones size 100dvh wrongly: the tools ended below the screen and nothing scrolled)
-{ const vh = () => document.documentElement.style.setProperty("--vh", (window.visualViewport ? window.visualViewport.height : window.innerHeight) + "px");
-  vh(); window.addEventListener("resize", vh); if (window.visualViewport) window.visualViewport.addEventListener("resize", vh); window.addEventListener("orientationchange", () => setTimeout(vh, 200)); }
-const GW = 32, GH = 64, N = GW * GH;
-const PAL0 = ["f4efe4","ffffff","c9ccd3","8a8f9a","4a4f5a","16181d","ffd1d6","f2707f","c81e3a","7a1024","ffd7a8","ff9a3c","d35a12","fff0a0","f5c84a","b8860b","d6f2c4","7fcf6a","2f8f3a","14502a","bff3ea","3cc4b0","0f6e72","cfe3ff","5aa0f2","1d4fb8","0d1f4f","e2d1ff","9b6cf0","5a2ba8","f2b8e4","7a4a2c"];
-const S = { pal: PAL0.slice(), px: new Uint8Array(N), mk: new Uint8Array(N), pip: { c: "#fff7e0", s: "hvezda", z: 3, st: new Uint8Array(49) }, div: "#e9d8ff",
-  fx: { l: { on: 1, sp: 0.5, w: 0.16, a: 28, s: 0.45, c: "#ffffff" }, t: { on: 1, sp: 1.2, s: 0.95, c: "#fff6d0" }, z: { on: 1, sp: 0.7, s: 0.65, c: "#ff8a30" }, j: { on: 0, n: 3, sp: 1, c: "#bfe0ff" } } };
-const L = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg", TR = 32;   // g = 32: transparent
-function rle(a){ let o = "", i = 0; while (i < a.length) { const v = a[i]; let n = 1; while (i + n < a.length && a[i + n] === v) n++; o += (n > 1 ? n : "") + L[v]; i += n; } return o; }
-function unrle(s, len, max){ const a = new Uint8Array(len); let i = 0, num = ""; for (const ch of String(s)) { if (ch >= "0" && ch <= "9") { num += ch; continue; } const v = L.indexOf(ch); if (v < 0 || v > max) throw 0; let n = num ? parseInt(num, 10) : 1; num = ""; while (n-- && i < len) a[i++] = v; } if (i !== len) throw 0; return a; }
-const hex = c => /^#?[0-9a-f]{6}$/i.test(c) ? (c[0] === "#" ? c : "#" + c) : null;
-function sample(){ for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const k = y * GW + x, d = Math.hypot(x - 15.5, (y % 32) - 15.5); S.px[k] = d < 6 ? 28 : d < 11 ? 29 : y % 32 < 2 || y % 32 > 29 || x < 2 || x > 29 ? 26 : 29; if (d > 12 && ((x * 7 + y * 13) % 23 === 0)) S.mk[k] = 1; }
-  for (let x = 0; x < GW; x++) { S.px[31 * GW + x] = 26; S.px[32 * GW + x] = 26; } }
-function fromJSON(o){ if (!o || o.v !== 1) throw 0; const pal = o.p.map(hex); if (pal.length !== 32 || pal.some(c => !c)) throw 0;
-  const px = unrle(o.g, N, TR), mk = unrle(o.m, N, 2), st = unrle(o.pp.st, 49, 1); if (!["kruh","ctverec","kosoc","hvezda","srdce","vlastni"].includes(o.pp.s)) throw 0;
-  S.pal = pal.map(c => c.slice(1)); S.px = px; S.mk = mk; S.pip = { c: hex(o.pp.c), s: o.pp.s, z: Math.max(1.6, Math.min(4.5, +o.pp.z || 3)), st }; S.div = hex(o.d) || "#000000";
-  const F = o.fx || {}, num = (v, a, b, d) => { v = +v; return isFinite(v) ? Math.max(a, Math.min(b, v)) : d; };
-  S.fx = { l: { on: F.l?.on ? 1 : 0, sp: num(F.l?.sp, 0.1, 3, 0.5), w: num(F.l?.w, 0.04, 0.5, 0.16), a: num(F.l?.a, -80, 80, 28), s: num(F.l?.s, 0, 1, 0.45), c: hex(F.l?.c) || "#ffffff" },
-    t: { on: F.t?.on ? 1 : 0, sp: num(F.t?.sp, 0.1, 4, 1.2), s: num(F.t?.s, 0, 1, 0.9), c: hex(F.t?.c) || "#fff6d0" },
-    z: { on: F.z?.on ? 1 : 0, sp: num(F.z?.sp, 0.1, 4, 0.7), s: num(F.z?.s, 0, 1, 0.65), c: hex(F.z?.c) || "#ff8a30" },
-    j: { on: F.j?.on ? 1 : 0, n: Math.round(num(F.j?.n, 1, 8, 3)), sp: num(F.j?.sp, 0.1, 4, 1), c: hex(F.j?.c) || "#bfe0ff" } }; }
-function toJSON(){ return { v: 1, p: S.pal, g: rle(S.px), m: rle(S.mk), pp: { c: S.pip.c, s: S.pip.s, z: S.pip.z, st: rle(S.pip.st) }, d: S.div, fx: S.fx }; }
-const enc = o => "DMP1." + btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec = s => { s = String(s).trim(); if (!s.startsWith("DMP1.")) throw 0; return JSON.parse(decodeURIComponent(escape(atob(s.slice(5))))); };
-const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, v); } catch(e){} } };
-// (3.1.2) three things to draw, one editor: the drawing 8 × 16 (into the wardrobe's ten slots), the premium 32 × 64 (the DMP1 code) and a row
-// (3, 5 or 10 drawings 8 × 16 that take turns in the spiral; it uses the last slots). The small ones are painted in blocks of 4 × 4.
-// (Karel 11. 12. 23:36) the 8 × 16 drawing is drawn in the game itself (the wardrobe's Kresba); the Atelier keeps the premium 32 × 64 and the row
-if (new URLSearchParams(location.search).get("k") === "8") location.replace(GAME + "/?wrdraw=1");
-if (new URLSearchParams(location.search).get("k") === "r") location.replace(GAME + "/?wrrow=1");   // (3.3.4, Karel 21. 12.) the row is put together in the wardrobe now
-const QS = new URLSearchParams(location.search), MODE = QS.get("k") === "r" ? "r" : "32", BS = MODE === "32" ? 1 : 4;
-const ROWN = [3, 5, 10].includes(+QS.get("n")) ? +QS.get("n") : 3, NSL = MODE === "r" ? ROWN : 10, SL0 = 0;   // (16:10) the row has its own ten places
-let si = MODE === "8" ? Math.max(0, Math.min(9, parseInt(QS.get("s"), 10) || 0)) : 0;
-const DPAL = ["000000","ffffff","7f7f7f","c3c3c3","e8442a","ff8a3d","f4d23a","5fd07a","2c8a6a","3a7fd8","7fb2ff","8a3fd0","ff7ab0","8a5a30","e9d4b0"];
-const HX = /^[0-9a-f]{128}$/;
-const DKEY = MODE === "r" ? "dmo_rdraws" : "dmo_draws";
-function draws(){ let a = null; try { a = JSON.parse(ls.get(DKEY) || "null"); } catch(e){} if (!Array.isArray(a) && MODE !== "r") { const v = ls.get("dmo_draw"); a = [v && HX.test(v) ? v : ""]; } if (!Array.isArray(a)) a = []; return Array.from({ length: 10 }, (_, i) => typeof a[i] === "string" && HX.test(a[i]) ? a[i] : ""); }
-function hexIn(h){ h = HX.test(h || "") ? h : "f".repeat(128); S.pal = DPAL.concat(Array(17).fill("000000")); S.px = new Uint8Array(N).fill(TR); S.mk = new Uint8Array(N);
-  for (let i = 0; i < 128; i++) { const k = parseInt(h[i], 16), v = k === 15 ? TR : k, cx = (i % 8) * 4, cy = Math.floor(i / 8) * 4; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) S.px[(cy + y) * GW + cx + x] = v; } }
-function hexOut(){ let o = ""; for (let i = 0; i < 128; i++) { const v = S.px[Math.floor(i / 8) * 4 * GW + (i % 8) * 4]; o += v === TR || v > 14 ? "f" : v.toString(16); } return o; }
-const slotOf = i => SL0 + i;
-let own = []; try { own = JSON.parse(ls.get("dmp1own") || "[]").filter(i => Number.isInteger(i) && i >= 0 && i < 32).slice(0, 8); } catch(e){}   // the custom colours' places in the palette
-function save(){
-  if (MODE === "32") { ls.set("dmp1", enc(toJSON())); ls.set("dmp1own", JSON.stringify(own)); return; }
-  const a = draws(), h = hexOut(); a[slotOf(si)] = /^f+$/.test(h) ? "" : h; ls.set(DKEY, JSON.stringify(a));
-  if (MODE !== "r") { ls.set("dmo_draw", a[0] || ""); ls.set("dmo_drawsPend", "1"); } else ls.set("dmo_rdrawsPend", "1");
-  if (MODE === "r") { const codes = []; for (let i = 0; i < ROWN; i++) codes.push("349~w" + i);   // the row: its own drawings one after another
-    ls.set("dmo_seq", JSON.stringify(codes)); ls.set("dmo_seqOwn", JSON.stringify(codes)); ls.set("dmo_seqi", "0"); ls.set("dmo_seqon", "1"); ls.set("dmo_seqPend", "1"); }
-}
-let loaded = false;
-if (MODE === "32") { try { const s = ls.get("dmp1"); if (s) { fromJSON(dec(s)); loaded = true; } } catch(e){} if (!loaded) sample(); }
-else { hexIn(draws()[slotOf(si)]); loaded = true; S.pip = { c: "#fff7e0", s: "kruh", z: 3, st: new Uint8Array(49) }; S.div = "#f3ead8"; for (const k of ["l", "t", "z", "j"]) S.fx[k].on = 0; }
-const toast = m => { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1900); };
-
-/* ---------- the picture as a small canvas (for the renderer) ---------- */
-const off = document.createElement("canvas"); off.width = GW; off.height = GH; const og = off.getContext("2d");
-let marks1 = [], marks2 = [];
-function rebuild(){ const im = og.createImageData(GW, GH), P = S.pal.map(h => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]);
-  for (let i = 0; i < N; i++) { if (S.px[i] === TR) continue; const c = P[S.px[i]]; im.data.set([c[0], c[1], c[2], 255], i * 4); } og.putImageData(im, 0, 0);
-  marks1 = []; marks2 = []; for (let i = 0; i < N; i++) { if (S.mk[i] === 1) marks1.push(i); else if (S.mk[i] === 2) marks2.push(i); } }
-
-/* ---------- the renderer the game uses too (prem.js) ---------- */
-const PL = { 0: [], 1: [[0,0]], 2: [[-1,-1],[1,1]], 3: [[-1,-1],[0,0],[1,1]], 4: [[-1,-1],[1,-1],[-1,1],[1,1]], 5: [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]], 6: [[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]] };
-function pip(g, x, y, r){ const s = S.pip.s; g.beginPath();
-  if (s === "kruh") g.arc(x, y, r, 0, 7); else if (s === "ctverec") g.rect(x - r * .9, y - r * .9, r * 1.8, r * 1.8);
-  else if (s === "kosoc") { g.moveTo(x, y - r * 1.2); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.2); g.lineTo(x - r, y); }
-  else if (s === "hvezda") { for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, q = i % 2 ? r * .48 : r * 1.25; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } }
-  else if (s === "srdce") { g.moveTo(x, y + r); g.bezierCurveTo(x - r * 1.6, y - r * .2, x - r * .6, y - r * 1.4, x, y - r * .45); g.bezierCurveTo(x + r * .6, y - r * 1.4, x + r * 1.6, y - r * .2, x, y + r); }
-  else { const c = r * 2 / 7; for (let i = 0; i < 49; i++) if (S.pip.st[i]) g.rect(x - r + (i % 7) * c, y - r + Math.floor(i / 7) * c, c + .3, c + .3); }
-  g.closePath(); g.fill(); }
-function rr(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
-const hash = i => ((i * 2654435761) >>> 0) / 4294967296 * 6.283;
-const rgba = (h, a) => `rgba(${parseInt(h.slice(1, 3), 16)},${parseInt(h.slice(3, 5), 16)},${parseInt(h.slice(5, 7), 16)},${a})`;
-function domino(g, x, y, w, h, v, t, fx){ const u = w / GW, F = S.fx, ts = t / 1000; g.save(); rr(g, x, y, w, h, Math.max(2, w * .12)); g.save(); g.clip();
-  g.imageSmoothingEnabled = false; g.drawImage(off, 0, 0, GW, GH, x, y, w, h);
-  if (fx && F.z.on && marks2.length) { g.globalCompositeOperation = "lighter"; for (const i of marks2) { const a = F.z.s * (.45 + .55 * Math.sin(ts * F.z.sp * 4 + hash(i))) * (.6 + .4 * Math.sin(ts * F.z.sp * 7.3 + hash(i + 9))); if (a <= 0) continue;
-    g.fillStyle = rgba(F.z.c, Math.min(1, a * .55)); g.beginPath(); g.arc(x + (i % GW + .5) * u, y + (Math.floor(i / GW) + .5) * u, u * 1.6, 0, 7); g.fill(); } g.globalCompositeOperation = "source-over"; }
-  g.strokeStyle = S.div; g.lineWidth = Math.max(1, u * .9); g.beginPath(); g.moveTo(x + u * 3, y + h / 2); g.lineTo(x + w - u * 3, y + h / 2); g.stroke();
-  g.fillStyle = S.pip.c; [0, 1].forEach(k => (PL[v[k]] || []).forEach(([a, b]) => pip(g, x + (16 + a * 8.5) * u, y + (16 + k * 32 + b * 8.5) * u, S.pip.z * u)));
-  if (fx && F.t.on && marks1.length) { g.fillStyle = F.t.c; for (const i of marks1) { let a = Math.sin(ts * F.t.sp * 3 + hash(i)); a = F.t.s * Math.max(0, a) ** 6; if (a < .02) continue;
-    const cx = x + (i % GW + .5) * u, cy = y + (Math.floor(i / GW) + .5) * u, r = u * (.6 + 2.4 * a); g.globalAlpha = Math.min(1, a * 1.2); g.beginPath(); g.moveTo(cx, cy - r); g.lineTo(cx + r * .22, cy); g.lineTo(cx, cy + r); g.lineTo(cx - r * .22, cy); g.closePath(); g.fill();
-    g.beginPath(); g.moveTo(cx - r, cy); g.lineTo(cx, cy + r * .22); g.lineTo(cx + r, cy); g.lineTo(cx, cy - r * .22); g.closePath(); g.fill(); } g.globalAlpha = 1; }
-  if (fx && F.l.on) { const ang = F.l.a * Math.PI / 180, D = Math.hypot(w, h), p = ((ts * F.l.sp * .35) % 1.6) - .3; g.translate(x + w / 2, y + h / 2); g.rotate(ang);
-    const bw = D * F.l.w, px = -D / 2 + p * D; const gr = g.createLinearGradient(px - bw / 2, 0, px + bw / 2, 0); gr.addColorStop(0, rgba(F.l.c, 0)); gr.addColorStop(.5, rgba(F.l.c, F.l.s)); gr.addColorStop(1, rgba(F.l.c, 0));
-    g.fillStyle = gr; g.fillRect(px - bw / 2, -D, bw, D * 2); }
-  g.restore(); rr(g, x, y, w, h, Math.max(2, w * .12)); g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = Math.max(1, u * .6); g.stroke();
-  if (fx && F.j.on) { const per = 2 * (w + h); for (let s = 0; s < F.j.n; s++) { const d = ((ts * F.j.sp * 120) + s * per / F.j.n) % per; let px, py;
-    if (d < w) { px = x + d; py = y; } else if (d < w + h) { px = x + w; py = y + d - w; } else if (d < 2 * w + h) { px = x + w - (d - w - h); py = y + h; } else { px = x; py = y + h - (d - 2 * w - h); }
-    g.strokeStyle = F.j.c; g.lineWidth = Math.max(1, u * .5); g.beginPath(); g.moveTo(px, py); for (let k = 0; k < 4; k++) g.lineTo(px + (Math.random() - .5) * u * 7, py + (Math.random() - .5) * u * 7); g.stroke();
-    g.fillStyle = "#ffffff"; g.beginPath(); g.arc(px, py, Math.max(1, u * .9), 0, 7); g.fill(); } }
-  g.restore(); }
-let vals = [6, 5];
-
-/* ---------- tools ---------- */
-const IC = { pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/>', er:'<path d="M8 20h12M5 15l8-8 6 6-6 6H9z"/>', fill:'<path d="M5 11l7-7 7 7-7 7z"/><path d="M19 15s2 2.5 2 4a2 2 0 0 1-4 0c0-1.5 2-4 2-4z"/>',
-  pick:'<path d="M14 4l6 6-9 9H5v-6z"/><path d="M12 6l6 6"/>', more:'<circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/>',
-  line:'<path d="M5 19L19 5"/>', rect:'<rect x="4" y="6" width="16" height="12"/>', circ:'<circle cx="12" cy="12" r="8"/>', move:'<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
-  stamp:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>', text:'<path d="M5 6h14M12 6v13M9 19h6"/>',
-  m1:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>', m2:'<path d="M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3 0-5 0-7z"/>', clr:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', m0:'<path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/><path d="M4 4l16 16"/>', dm:'<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>' };
-const MAIN = [["pen","Tužka"],["er","Guma"],["fill","Výplň"],["pick","Kapátko"],["more","Další"]];
-const MORE = [["line","Čára"],["rect","Obdélník"],["circ","Kruh"],["move","Posunout"]].concat(BS > 1 ? [] : [["stamp","Razítka"],["text","Písmo"],["m1","Třpyt"],["m2","Žhnutí"],["m0","Smazat efekt"]]);
-const svg = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
-const isFx = k => k === "m1" || k === "m2";
-let cur = 29, tool = "pen", mirror = false, grid = true, lpOn = ls.get("dmp1lp") !== "0", sz = 1, filled = false, stampI = 0, stampOwn = false, txt = "AHOJ";
-let recent = []; try { recent = JSON.parse(ls.get("dmp1rec") || "[]").filter(i => Number.isInteger(i) && i >= 0 && i <= TR).slice(0, 6); } catch(e){}
-if (BS > 1) { recent = [0, 1, 4, 6, 7, 9]; cur = 0; }
-if (recent.length < 6) for (const i of [29, 1, 5, 8, 14, 24]) if (recent.length < 6 && !recent.includes(i)) recent.push(i);
-const colCss = i => i === TR ? "" : "#" + S.pal[i];
-function drawTools(){
-  const inMore = MORE.some(m => m[0] === tool), mt = MORE.find(m => m[0] === tool);
-  $("tools").innerHTML = MAIN.map(([k, l]) => { const on = k === tool || (k === "more" && inMore); const kk = k === "more" && inMore ? mt[0] : k, ll = k === "more" && inMore ? mt[1] : l;
-    return `<button type="button" data-tool="${k}" aria-pressed="${on}">${svg(kk)}${isFx(kk) ? `<small style="font-size:8px;line-height:1;opacity:.75">Efekt:</small>` : ""}${ll}</button>`; }).join("");
-  $("cur").style.background = colCss(cur); $("cur").className = "cur" + (cur === TR ? " chk" : "");
-  $("rec").innerHTML = recent.map(i => `<button type="button" data-rc="${i}" aria-label="${i === TR ? "Průhledná" : "Nedávná barva"}" class="${i === TR ? "chk" : ""}" style="${i === TR ? "" : "background:" + colCss(i)}"></button>`).join("");
-  $("undo").disabled = !hist.length; $("redo").disabled = !fut.length;
-  $("mir").setAttribute("aria-pressed", mirror); $("lpB").setAttribute("aria-pressed", lpOn); $("gridB").setAttribute("aria-pressed", grid);
-  opts();
-}
-function setCol(i){ cur = i; recent = [i].concat(recent.filter(x => x !== i)).slice(0, 6); if (BS === 1) ls.set("dmp1rec", JSON.stringify(recent)); if (tool === "er" || tool === "pick" || tool === "move" || tool.startsWith("m")) tool = "pen"; drawTools(); }
-// the stamps and the letters (the same as before)
+<header><button id="game">‹ Hra</button><h1>Ateliér</h1><button id="undo">Zpět</button><button id="redo">Znovu</button><button id="new">Čistá kostka</button></header>
+<main>
+<div id="tools" role="toolbar" aria-label="Nástroje"></div>
+<section aria-label="Plátno"><div id="desk"><canvas id="cv" aria-label="Kreslicí plátno 32 × 64 bodů"></canvas></div>
+<div id="bar"><button id="full" hidden>Plný tvar</button><input type="text" id="txt" maxlength="8" value="AHOJ" aria-label="Text, který se napíše" hidden><button id="mir">Zrcadlit</button><button id="sz">Tloušťka 1</button><button id="zo" aria-label="Oddálit">−</button><button id="zi" aria-label="Přiblížit">+</button><button id="pd">Tečky na plátně</button><span><small id="pos"></small></span></div></section>
+<aside><canvas id="pv" aria-label="Živý náhled kostky, tažením se otáčí 3D věc"></canvas>
+<div><div id="tabs" role="group" aria-label="Panely"></div><div id="panel" style="margin-top:12px"></div></div></aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),W=32,H=64,T=32,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const GAME='https://do-mi-oh-yeah.netlify.app';
+const PAL0='f4efe4 ffffff c9ccd3 8a8f9a 4a4f5a 16181d ffd1d6 f2707f c81e3a 7a1024 ffd7a8 ff9a3c d35a12 fff0a0 f5c84a b8860b d6f2c4 7fcf6a 2f8f3a 14502a bff3ea 3cc4b0 0f6e72 cfe3ff 5aa0f2 1d4fb8 0d1f4f e2d1ff 9b6cf0 5a2ba8 f2b8e4 7a4a2c'.split(' ').map(c=>'#'+c);
+let PAL=PAL0.slice();
+const toast=m=>{const e=$('toast');e.textContent=m;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>{e.hidden=true},2200)};
+{const q=new URLSearchParams(location.search).get('k');if(q=='8')location.replace(GAME+'/?wrdraw=1');if(q=='r')location.replace(GAME+'/?wrrow=1')}
+// razítka a písmo ze starého Ateliéru
 const SC = { k:"1b1612", y:"ffd23a", Y:"f0a91e", g:"3fae4a", G:"2a7d35", r:"e8333b", w:"f3eee6", o:"f4a23a", b:"4a6fe0" };
 const ST = [["❤️",[".rr.rr.","rrrrrrr","rrwrrrr","rrrrrrr",".rrrrr.","..rrr..","...r..."]],["⭐",["....y....","...yyy...","yyyyyyyyy",".yyyyyyy.","..yyyyy..","..yy.yy..",".yy...yy."]],
   ["⚡",["....yy","...yy.","..yy..",".yyyyy","...yy.","..yy..",".yy...","yy...."]],["🙂",["..yyyyy..",".yyyyyyy.","yyyyyyyyy","yykyyykyy","yyyyyyyyy","ykyyyyyky","yykkkkkyy",".yyyyyyy.","..yyyyy.."]],
@@ -305,245 +65,182 @@ const FONT = {A:["###","#.#","###","#.#","#.#"],B:["##.","#.#","##.","#.#","##."
   0:["###","#.#","#.#","#.#","###"],1:[".#.","##.",".#.",".#.","###"],2:["###","..#","###","#..","###"],3:["###","..#","###","..#","###"],4:["#.#","#.#","###","..#","..#"],5:["###","#..","###","..#","###"],6:["###","#..","###","#.#","###"],7:["###","..#",".#.",".#.",".#."],8:["###","#.#","###","#.#","###"],9:["###","#.#","###","..#","###"],"!":[".#.",".#.",".#.","...",".#."],"?":["###","..#",".##","...",".#."],"♥":["#.#","###","###",".#.","..."],"+":["...",".#.","###",".#.","..."],"-":["...","...","###","...","..."]," ":["...","...","...","...","..."]};
 const ACC = { Á:"A", Č:"C", Ď:"D", É:"E", Ě:"E", Í:"I", Ň:"N", Ó:"O", Ř:"R", Š:"S", Ť:"T", Ú:"U", Ů:"U", Ý:"Y", Ž:"Z" };
 function nearest(h){ const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16); let bi = 0, bd = 1e9; S.pal.forEach((c, i) => { const d = (parseInt(c.slice(0, 2), 16) - r) ** 2 + (parseInt(c.slice(2, 4), 16) - g) ** 2 + (parseInt(c.slice(4, 6), 16) - b) ** 2; if (d < bd) { bd = d; bi = i; } }); return bi; }
-// the options of the tool chosen now (a thin row above the colours; only where the tool has some)
-function opts(){ const o = $("opt"); let h = "";
-  if (BS === 1 && ["pen","er","line","rect","circ"].includes(tool)) h += `<span>velikost</span>${[1,2,3].map(n => `<button type="button" data-sz="${n}" aria-pressed="${sz === n}">${n}</button>`).join("")}`;
-  if (tool === "rect" || tool === "circ") h += `<button type="button" data-filled="1" aria-pressed="${filled}">plný tvar</button>`;
-  if (tool === "stamp") h += ST.map(([e], i) => `<button type="button" data-sti="${i}" aria-pressed="${stampI === i}" aria-label="Razítko ${i + 1}">${e}</button>`).join("") + `<button type="button" data-sown="1" aria-pressed="${stampOwn}">v mojí barvě</button>`;
-  if (tool === "text") h += `<input type="text" id="oTxt" maxlength="8" aria-label="Text" value="${txt.replace(/"/g, "")}"><span>klepni, kam se má napsat</span>`;
-  o.innerHTML = h; o.hidden = !h || tab !== "draw";
-  if ($("oTxt")) $("oTxt").oninput = e => { txt = e.target.value; };
-}
 
-/* ---------- the view: zoom and pan ---------- */
-const cv = $("cv"), g = cv.getContext("2d"), bd = $("board");
-let sc = 8, ox = 0, oy = 0, dpr = 1;
-function fit(){ const r = bd.getBoundingClientRect(); sc = Math.min((r.width - 70) / GW, (r.height - 20) / GH); ox = (r.width - GW * sc) / 2 - 20; oy = (r.height - GH * sc) / 2; if (ox < 10) ox = (r.width - GW * sc) / 2; render(); }
-function resize(){ const r = bd.getBoundingClientRect(); if (!r.width) return; dpr = window.devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; fit(); }
-function render(){
-  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
-  g.fillStyle = "#000"; g.shadowColor = "#000"; g.shadowBlur = 18; g.fillRect(ox, oy, GW * sc, GH * sc); g.shadowBlur = 0;
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const v = S.px[y * GW + x], X = ox + x * sc, Y = oy + y * sc;
-    g.fillStyle = v === TR ? ((x + y) % 2 ? "#555" : "#777") : "#" + S.pal[v]; g.fillRect(X, Y, sc + .5, sc + .5);
-    const m = S.mk[y * GW + x]; if (m) { g.fillStyle = "#000"; g.beginPath(); g.arc(X + sc / 2, Y + sc / 2, Math.max(2, sc * .24), 0, 7); g.fill(); g.fillStyle = m === 1 ? "#9ef3ff" : "#ff9a3c"; g.beginPath(); g.arc(X + sc / 2, Y + sc / 2, Math.max(1.5, sc * .18), 0, 7); g.fill(); } }
-  if (grid && sc * BS >= 6) { g.strokeStyle = BS > 1 ? "#ffffff30" : "#ffffff1c"; g.lineWidth = 1; g.beginPath(); for (let x = BS; x < GW; x += BS) { g.moveTo(ox + x * sc, oy); g.lineTo(ox + x * sc, oy + GH * sc); } for (let y = BS; y < GH; y += BS) { g.moveTo(ox, oy + y * sc); g.lineTo(ox + GW * sc, oy + y * sc); } g.stroke(); }
-  g.setLineDash([6, 5]); g.strokeStyle = "#f4d27a99"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(ox, oy + 32 * sc); g.lineTo(ox + GW * sc, oy + 32 * sc);
-  if (mirror) { g.moveTo(ox + 16 * sc, oy); g.lineTo(ox + 16 * sc, oy + GH * sc); } g.stroke(); g.setLineDash([]);
-  g.strokeStyle = "#f4d27a"; g.lineWidth = 2; g.strokeRect(ox - 1, oy - 1, GW * sc + 2, GH * sc + 2);
-  $("zoomL").textContent = Math.round(sc / 8 * 100) + " %";
-}
-
-/* ---------- editing ---------- */
-const at = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH;
-function put(x, y, v){ if (!at(x, y)) return; const k = y * GW + x; if (tool === "m0" || isFx(tool)) S.mk[k] = tool === "m1" ? 1 : tool === "m2" ? 2 : 0; else S.px[k] = v; }
-function putM(x, y, v){ put(x, y, v); if (mirror) put(GW - 1 - x, y, v); }
-function brush(x, y, v){ if (tool === "m0" || isFx(tool)) { putM(x, y, v); return; }
-  if (BS > 1) { x = Math.floor(x / BS) * BS; y = Math.floor(y / BS) * BS; for (let dx = 0; dx < BS; dx++) for (let dy = 0; dy < BS; dy++) putM(x + dx, y + dy, v); return; } const o = sz === 3 ? -1 : 0; for (let dx = 0; dx < sz; dx++) for (let dy = 0; dy < sz; dy++) putM(x + dx + o, y + dy + o, v); }
-function lineP(a, b, c, d, v){ let dx = Math.abs(c - a), dy = -Math.abs(d - b), sx = a < c ? 1 : -1, sy = b < d ? 1 : -1, e = dx + dy; for (;;) { brush(a, b, v); if (a === c && b === d) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; a += sx; } if (e2 <= dx) { e += dx; b += sy; } } }
-function rectP(a, b, c, d, v){ const x0 = Math.min(a, c), x1 = Math.max(a, c), y0 = Math.min(b, d), y1 = Math.max(b, d); for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (filled || x === x0 || x === x1 || y === y0 || y === y1) brush(x, y, v); }
-function circP(a, b, c, d, v){ const cx = (a + c) / 2, cy = (b + d) / 2, rx = Math.abs(c - a) / 2 + .5, ry = Math.abs(d - b) / 2 + .5, in1 = 1 - 1.6 / Math.max(1, Math.min(rx, ry));
-  for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) { const k = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2; if (filled ? k <= 1 : k <= 1 && k > Math.max(0, in1) ** 2) brush(x, y, v); } }
-function flood(x, y, v){ const k0 = y * GW + x, from = S.px[k0]; if (from === v) return; const st = [k0]; while (st.length) { const k = st.pop(); if (S.px[k] !== from) continue; S.px[k] = v; const cx = k % GW, cy = (k - cx) / GW; if (cx > 0) st.push(k - 1); if (cx < GW - 1) st.push(k + 1); if (cy > 0) st.push(k - GW); if (cy < GH - 1) st.push(k + GW); } }
-function stampP(x, y){ const G = ST[stampI][1], h = G.length, w = G[0].length; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const ch = G[j][i]; if (ch === ".") continue; const v = ch === "#" || (stampOwn && ch !== "k") ? cur : nearest(SC[ch]); putM(x + i - (w >> 1), y + j - (h >> 1), v); } }
-function textP(x, y){ let cx = x; for (let ch of txt.toUpperCase()) { ch = ACC[ch] || ch; const gl = FONT[ch] || FONT["?"]; for (let j = 0; j < 5; j++) for (let i = 0; i < 3; i++) if (gl[j][i] === "#") putM(cx + i, y + j, cur); cx += 4; } }
-function shift(dx, dy, b){ const P = b.px, M = b.mk; S.px = new Uint8Array(N).fill(TR); S.mk = new Uint8Array(N);
-  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) { const X = x + dx, Y = y + dy; if (!at(X, Y)) continue; S.px[Y * GW + X] = P[y * GW + x]; S.mk[Y * GW + X] = M[y * GW + x]; } }
-const hist = [], fut = []; const snap = () => ({ px: S.px.slice(), mk: S.mk.slice() });
-const pushUndo = () => { hist.push(snap()); if (hist.length > 60) hist.shift(); fut.length = 0; };
-function changed(light){ rebuild(); render(); if (!light) { save(); drawTools(); } if (window.rowStrip && !light) rowStrip(); }
-function undo(){ if (!hist.length) return; fut.push(snap()); const s = hist.pop(); S.px = s.px; S.mk = s.mk; changed(); toast("Zpět"); }
-function redo(){ if (!fut.length) return; hist.push(snap()); const s = fut.pop(); S.px = s.px; S.mk = s.mk; changed(); }
-const colNow = () => tool === "er" ? TR : cur;
-// a mark of an effect switches that effect on (otherwise the drawn points would not show)
-function fxAuto(){ if (tool === "m1" && !S.fx.t.on) { S.fx.t.on = 1; toast("Efekt Třpyt je zapnutý"); } if (tool === "m2" && !S.fx.z.on) { S.fx.z.on = 1; toast("Efekt Žhnutí je zapnutý"); } }
-
-/* ---------- touch: one finger draws, two fingers zoom and pan, a two-finger tap undoes ---------- */
-const PT = new Map(); let mode = null, start = null, last = null, base = null, pinch = null, t2 = 0, moved = 0;
-const cell = (cx, cy) => { const r = bd.getBoundingClientRect(); return [Math.floor((cx - r.left - ox) / sc), Math.floor((cy - r.top - oy) / sc)]; };
-function loupe(cx, cy){ const r = bd.getBoundingClientRect(), Lp = $("loupe"), [x, y] = cell(cx, cy);
-  if (!lpOn || sc >= 14 || mode !== "draw") { Lp.hidden = true; return; }
-  Lp.hidden = false; Lp.style.left = Math.min(r.width - 116, Math.max(4, cx - r.left - 56)) + "px"; Lp.style.top = Math.max(4, cy - r.top - 150) + "px";
-  const c = $("lc").getContext("2d"), z = 14; c.fillStyle = "#000"; c.fillRect(0, 0, 112, 112);
-  for (let j = -4; j <= 4; j++) for (let i = -4; i <= 4; i++) { const a = x + i, b = y + j; if (!at(a, b)) continue; const v = S.px[b * GW + a]; c.fillStyle = v === TR ? ((a + b) % 2 ? "#555" : "#777") : "#" + S.pal[v]; c.fillRect(56 - z / 2 + i * z, 56 - z / 2 + j * z, z, z); } }
-function stroke(cx, cy){ const c = cell(cx, cy);
-  if (tool === "line" || tool === "rect" || tool === "circ") { S.px = base.px.slice(); S.mk = base.mk.slice(); (tool === "line" ? lineP : tool === "rect" ? rectP : circP)(start[0], start[1], c[0], c[1], cur); }
-  else if (tool === "move") shift(c[0] - start[0], c[1] - start[1], base);
-  else if (!last) brush(c[0], c[1], colNow());
-  else { const [x0, y0] = last, n = Math.max(Math.abs(c[0] - x0), Math.abs(c[1] - y0)); for (let s = 1; s <= n; s++) brush(Math.round(x0 + (c[0] - x0) * s / n), Math.round(y0 + (c[1] - y0) * s / n), colNow()); }
-  last = c; changed(true); loupe(cx, cy);
-}
-bd.addEventListener("pointerdown", e => {
-  if (e.target.closest(".thumb")) return;
-  bd.setPointerCapture(e.pointerId); PT.set(e.pointerId, [e.clientX, e.clientY]); $("coach").hidden = true;
-  if (PT.size === 1) {
-    const [x, y] = cell(e.clientX, e.clientY);
-    if (tool === "fill") { if (at(x, y)) { pushUndo(); flood(x, y, cur); if (mirror) flood(GW - 1 - x, y, cur); changed(); } return; }
-    if (tool === "pick") { if (at(x, y)) { const v = S.px[y * GW + x]; tool = "pen"; setCol(v); toast(v === TR ? "Průhledná" : "Barva vybrána"); } return; }
-    if (tool === "stamp") { if (at(x, y)) { pushUndo(); stampP(x, y); changed(); } return; }
-    if (tool === "text") { if (at(x, y)) { pushUndo(); textP(x, y); changed(); } return; }
-    pushUndo(); fxAuto(); base = snap(); mode = "draw"; start = [x, y]; last = null; moved = 0; t2 = 0; stroke(e.clientX, e.clientY);
-  } else if (PT.size === 2) {
-    if (mode === "draw" && hist.length) { const s = hist.pop(); S.px = s.px; S.mk = s.mk; changed(true); }   // the second finger came: the stroke was a zoom
-    mode = "pinch"; $("loupe").hidden = true; t2 = performance.now(); moved = 0;
-    const [a, b] = [...PT.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], sc, ox, oy };
-  }
-});
-bd.addEventListener("pointermove", e => {
-  if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]);
-  if (mode === "draw" && PT.size === 1) stroke(e.clientX, e.clientY);
-  else if (mode === "pinch" && PT.size === 2) { const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], r = bd.getBoundingClientRect();
-    const ns = Math.max(3, Math.min(40, pinch.sc * d / pinch.d)); moved = Math.max(moved, Math.abs(d - pinch.d), Math.hypot(m[0] - pinch.m[0], m[1] - pinch.m[1]));
-    const wx = (pinch.m[0] - r.left - pinch.ox) / pinch.sc, wy = (pinch.m[1] - r.top - pinch.oy) / pinch.sc; sc = ns; ox = m[0] - r.left - wx * sc; oy = m[1] - r.top - wy * sc; render(); }
-});
-function up(e){ if (!PT.has(e.pointerId)) return; PT.delete(e.pointerId);
-  if (mode === "pinch" && PT.size === 0) { if (performance.now() - t2 < 260 && moved < 12) undo(); mode = null; }
-  if (mode === "draw" && PT.size === 0) { mode = null; last = null; $("loupe").hidden = true; changed(); if (tool === "move") toast("Posunuto"); } }
-["pointerup", "pointercancel"].forEach(t => bd.addEventListener(t, up));
-bd.addEventListener("wheel", e => { e.preventDefault(); const r = bd.getBoundingClientRect(), wx = (e.clientX - r.left - ox) / sc, wy = (e.clientY - r.top - oy) / sc; sc = Math.max(3, Math.min(40, sc * (e.deltaY < 0 ? 1.12 : .89))); ox = e.clientX - r.left - wx * sc; oy = e.clientY - r.top - wy * sc; render(); }, { passive: false });
-
-/* ---------- the colours: 32 of the domino (custom ones take a place nobody uses in the drawing) ---------- */
-function sheet(html){ const s = $("sheet"); s.innerHTML = `<div>${html}</div>`; s.hidden = false; s.onclick = e => { if (e.target === s) s.hidden = true; }; }
-const used = () => { const u = new Set(); for (let i = 0; i < N; i++) if (S.px[i] !== TR) u.add(S.px[i]); return u; };
-function palSheet(){
-  if (BS > 1) { sheet(`<h2>Barvy</h2><div class="pal">${DPAL.map((c, i) => `<button type="button" data-pc="${i}" aria-label="Barva" aria-pressed="${cur === i}" style="background:#${c}"></button>`).join("")}<button type="button" data-pc="${TR}" class="chk" aria-label="Průhledná" aria-pressed="${cur === TR}"></button></div><p class="lab" style="margin:0">Průhledná místa ukážou barvu tvé kostky.</p>`); return; }
-  const ownN = own.length;
-  sheet(`<h2>Barvy</h2><div class="pal">${S.pal.map((c, i) => `<button type="button" data-pc="${i}" aria-label="${own.includes(i) ? "Vlastní barva" : "Barva"}" aria-pressed="${cur === i}" class="${own.includes(i) ? "own" : ""}" style="background:#${c}"></button>`).join("")}<button type="button" data-pc="${TR}" class="chk" aria-label="Průhledná" aria-pressed="${cur === TR}"></button></div>
-    <p class="lab" style="margin:4px 0 0">Vlastní barvy (${ownN} z 8) – označené zlatou tečkou</p><div class="pal">${ownN < 8 ? `<label class="ownadd" aria-label="Přidat vlastní barvu">+<input type="color" id="ownIn" value="#ff66cc"></label>` : ""}</div>`);
-  const oi = $("ownIn"); if (oi) oi.onchange = () => {
-    const u = used(); let slot = -1;
-    for (let i = 31; i >= 0; i--) if (!u.has(i) && !own.includes(i) && i !== cur) { slot = i; break; }
-    if (slot < 0) for (let i = 31; i >= 0; i--) if (!u.has(i) && i !== cur) { slot = i; break; }
-    if (slot < 0) { toast("Všech 32 barev už je v kresbě. Nejdřív nějakou barvu přemaluj."); return; }
-    S.pal[slot] = oi.value.slice(1); if (!own.includes(slot)) own.push(slot); own = own.slice(-8);
-    changed(); setCol(slot); $("sheet").hidden = true; toast("Vlastní barva přidaná");
-  };
-}
-document.addEventListener("click", e => {
-  const b = e.target.closest("[data-tool],[data-rc],[data-pc],[data-mt],[data-tab],[data-sh],[data-pcol],[data-pv],[data-st],[data-dcol],[data-clr],[data-clrok],[data-clrfx],[data-dmsend],[data-sz],[data-filled],[data-sti],[data-sown]"); if (!b) return; const d = b.dataset;
-  if (d.tool) { if (d.tool === "more") sheet(`<h2>Další nástroje</h2><div class="more">${MORE.map(([k, l]) => `<button type="button" data-mt="${k}" aria-pressed="${tool === k}">${svg(k)}${isFx(k) ? `<small style="font-size:9px;font-weight:600;opacity:.75;line-height:1">Efekt:</small>` : ""}<span style="line-height:1.1">${l}</span></button>`).join("")}${(MODE === "8" && window.DMK === "week") || (MODE === "32" && window.DMK === "big") ? `<button type="button" data-dmsend="1">${svg("dm")}<span style="line-height:1.1">Poslat na Do-Miss</span></button>` : ""}<button type="button" data-clrfx="1">${svg("m0")}<span style="line-height:1.1">Smazat všechny efekty</span></button><button type="button" data-clr="1" style="color:#ff8a7a;border-color:#7a3a2a">${svg("clr")}<span style="line-height:1.1">Smazat celou kostku</span></button></div>`); else { tool = d.tool; drawTools(); } }
-  if (d.mt) { tool = d.mt; $("sheet").hidden = true; drawTools(); if (isFx(tool)) toast("Klepej na body, které mají " + (tool === "m1" ? "třpytit" : "žhnout")); if (tool === "stamp") toast("Vyber razítko a klepni do kostky"); }
-  if (d.clr) sheet(`<h2>Smazat celou kostku?</h2><p style="margin:0;color:#c9b89a">Kresba i efekty zmizí a kostka bude čistě bílá. Když se spleteš, vrátíš to šipkou Zpět.</p><div style="display:flex;gap:10px"><button type="button" class="go2" style="flex:1" onclick="this.closest('.sheet').hidden=true">Nechat</button><button type="button" class="go" data-clrok="1" style="flex:1;background:#e8442a;color:#fff">Smazat</button></div>`);
-  // (16:15) send to Do-Miss: the 8 × 16 drawing goes into the weekly Do-Miss (the game enters it), the premium one into the big Do-Miss
-  if (d.dmsend) { $("sheet").hidden = true; save();
-    if (MODE === "8") { if (!hexOut().replace(/f/g, "")) { toast("Nejdřív něco nakresli"); return; } location.href = GAME + "/?dmdr=" + slotOf(si); return; }
-    if ($("dmBox").hidden) { toast("Velké Do-Miss teď kostky nepřijímá"); return; }
-    tabTo("done"); setTimeout(() => $("dmBox").scrollIntoView({ behavior: "smooth", block: "center" }), 60); return; }
-  if (d.clrfx) { if (!S.mk.some(v => v)) { $("sheet").hidden = true; toast("Žádné efekty tu nejsou"); } else { pushUndo(); S.mk = new Uint8Array(N); changed(); $("sheet").hidden = true; toast("Efekty smazané"); } }
-  if (d.clrok) { pushUndo(); const w = S.pal.indexOf("ffffff"); S.px = new Uint8Array(N).fill(w >= 0 ? w : 1); S.mk = new Uint8Array(N); changed(); $("sheet").hidden = true; toast("Kostka je čistá"); }
-  if (d.rc !== undefined) setCol(+d.rc);
-  if (d.pc !== undefined) { setCol(+d.pc); $("sheet").hidden = true; }
-  if (d.sz) { sz = +d.sz; opts(); }
-  if (d.filled) { filled = !filled; opts(); }
-  if (d.sti !== undefined) { stampI = +d.sti; opts(); }
-  if (d.sown) { stampOwn = !stampOwn; opts(); }
-  if (d.tab) tabTo(d.tab);
-  if (d.sh) { S.pip.s = d.sh; if (d.sh === "vlastni" && !S.pip.st.some(Boolean)) [10,11,12,16,17,18,19,20,23,24,25,26,27,31,32,33,38].forEach(k => S.pip.st[k] = 1); save(); pages(); }
-  if (d.st !== undefined) { const k = +d.st; S.pip.st[k] = S.pip.st[k] ? 0 : 1; save(); pages(); }
-  if (d.dcol !== undefined) { S.div = "#" + S.pal[+d.dcol]; save(); pages(); }
-  if (d.pcol !== undefined) { S.pip.c = "#" + S.pal[+d.pcol]; save(); pages(); }
-  if (d.pv) { const [k, v] = d.pv.split(":"); vals[+k] = +v; pages(); }
-});
-$("cur").onclick = palSheet;
-$("undo").onclick = undo; $("redo").onclick = redo;
-$("mir").onclick = () => { mirror = !mirror; drawTools(); render(); toast(mirror ? "Zrcadlo zapnuté – kreslíš za dva" : "Zrcadlo vypnuté"); };
-$("lpB").onclick = () => { lpOn = !lpOn; ls.set("dmp1lp", lpOn ? "1" : "0"); drawTools(); toast(lpOn ? "Lupa zapnutá" : "Lupa vypnutá"); };
-$("gridB").onclick = () => { grid = !grid; drawTools(); render(); };
-$("fit").onclick = fit;
-$("thumb").onclick = () => tabTo("done");
-
-/* ---------- Tečky, Efekty, Hotovo ---------- */
-const SHAPES = [["kruh","Kolečko"],["ctverec","Čtvereček"],["kosoc","Kosočtverec"],["hvezda","Hvězda"],["srdce","Srdce"],["vlastni","Vlastní razítko"]];
-const palPick = (attr, curHex, label) => S.pal.map((c, i) => `<button type="button" data-${attr}="${i}" aria-label="${label}" aria-pressed="${curHex.toLowerCase() === "#" + c}" style="background:#${c}"></button>`).join("");
-function pages(){
-  $("pShape").innerHTML = SHAPES.map(([k, l]) => `<button type="button" data-sh="${k}" aria-pressed="${S.pip.s === k}">${l}</button>`).join("");
-  $("stBox").hidden = S.pip.s !== "vlastni";
-  $("stamp").innerHTML = Array.from(S.pip.st, (v, i) => `<button type="button" data-st="${i}" aria-label="Bod ${i + 1}" aria-pressed="${!!v}" style="${v ? "background:" + S.pip.c : ""}"></button>`).join("");
-  $("pZ").value = S.pip.z; $("pzL").textContent = (+S.pip.z).toFixed(1).replace(".", ",");
-  $("pCol").innerHTML = palPick("pcol", S.pip.c, "Barva teček") + `<label class="ownadd" aria-label="Vlastní barva teček">+<input type="color" id="pipIn" value="${S.pip.c}"></label>`;
-  $("dCol").innerHTML = palPick("dcol", S.div, "Barva čáry") + `<label class="ownadd" aria-label="Vlastní barva čáry">+<input type="color" id="divIn" value="${S.div}"></label>`;
-  $("pipIn").oninput = e => { S.pip.c = e.target.value; save(); }; $("pipIn").onchange = pages;
-  $("divIn").oninput = e => { S.div = e.target.value; save(); }; $("divIn").onchange = pages;
-  $("pVal").innerHTML = [0, 1].map(k => `<span class="lab" style="align-self:center">${k ? "Dolní" : "Horní"}</span>` + [0,1,2,3,4,5,6].map(v => `<button type="button" data-pv="${k}:${v}" aria-pressed="${vals[k] === v}">${v}</button>`).join("")).join('<span style="flex-basis:100%"></span>');
-}
-$("pZ").oninput = e => { S.pip.z = +e.target.value; save(); $("pzL").textContent = (+S.pip.z).toFixed(1).replace(".", ","); };
-$("stMir").onclick = () => { for (let r = 0; r < 7; r++) for (let c = 0; c < 3; c++) S.pip.st[r * 7 + 6 - c] = S.pip.st[r * 7 + c]; save(); pages(); };
-$("stClr").onclick = () => { S.pip.st = new Uint8Array(49); save(); pages(); };
-const FXP = [["l","Lesk – odlesk přejíždí přes kostku",[["sp","Rychlost",.1,3,.1],["w","Šířka",.04,.5,.01],["a","Úhel",-80,80,1],["s","Síla",0,1,.05]]],
-  ["t","Třpyt – blikají body třpytu",[["sp","Rychlost",.1,4,.1],["s","Síla",0,1,.05]],"Body třpytu nakreslíš nástrojem Třpyt pod tlačítkem Další."],
-  ["z","Žhnutí – pulzují body žhnutí",[["sp","Rychlost",.1,4,.1],["s","Síla",0,1,.05]],"Body žhnutí nakreslíš nástrojem Žhnutí pod tlačítkem Další."],
-  ["j","Jiskry po hraně",[["n","Počet",1,8,1],["sp","Rychlost",.1,4,.1]]]];
-const fmt = (k, v) => k === "a" ? Math.round(v) + "°" : k === "n" ? String(Math.round(v)) : (+v).toFixed(2).replace(".", ",");
-function fxUI(){ $("fxBox").innerHTML = FXP.map(([k, name, sl, hint]) => `<div class="fxr"><label><input type="checkbox" id="on-${k}" ${S.fx[k].on ? "checked" : ""}> ${name}</label>${hint ? `<span class="lab">${hint}</span>` : ""}
-  ${sl.map(([p, l, a, b, st]) => `<div class="sl"><label for="f-${k}-${p}">${l}</label><input type="range" id="f-${k}-${p}" min="${a}" max="${b}" step="${st}" value="${S.fx[k][p]}"><output>${fmt(p, S.fx[k][p])}</output></div>`).join("")}
-  <div class="colrow"><label for="c-${k}">Barva</label><input type="color" id="c-${k}" value="${S.fx[k].c}"></div></div>`).join("");
-  FXP.forEach(([k, , sl]) => { $("on-" + k).onchange = e => { S.fx[k].on = e.target.checked ? 1 : 0; save(); };
-    $("c-" + k).oninput = e => { S.fx[k].c = e.target.value; save(); };
-    sl.forEach(([p]) => { const el = $(`f-${k}-${p}`); el.oninput = () => { S.fx[k][p] = +el.value; el.nextElementSibling.textContent = fmt(p, +el.value); save(); }; }); }); }
-function showCode(){ const c = enc(toJSON()); $("code").value = c; $("len").textContent = c.length.toLocaleString("cs-CZ") + " znaků"; return c; }
-$("copy").onclick = async () => { const c = showCode(); try { await navigator.clipboard.writeText(c); $("msg").textContent = "Kód je zkopírovaný. Pošli ho správci hry."; toast("Kód zkopírovaný"); }
-  catch(e) { $("code").closest("details").open = true; $("code").select(); $("msg").textContent = "Kód je označený v políčku dole – zkopíruj ho ručně."; } };
-$("load").onclick = () => { try { pushUndo(); fromJSON(dec($("code").value)); own = []; changed(); pages(); fxUI(); $("msg").textContent = "Kód je načtený."; toast("Kód je načtený"); }
-  catch(e) { hist.pop(); $("msg").textContent = "Tenhle kód nejde načíst. Zkontroluj, že je celý a začíná DMP1."; } };
-let tab = "draw";
-function tabTo(t){ if (BS > 1 && (t === "pips" || t === "fx")) t = "done"; tab = t; document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === t)));
-  $("pDraw").hidden = t !== "draw"; $("pPips").hidden = t !== "pips"; $("pFx").hidden = t !== "fx"; $("pDone").hidden = t !== "done"; $("pDraw").style.display = t === "draw" ? "flex" : "";
-  if (t === "draw") { resize(); drawTools(); } else if (t === "pips") pages(); else if (t === "fx") fxUI(); else if (BS > 1) sDone(); else showCode(); }
-// (3.1.2) Hotovo for the small ones: the drawings (the whole row), back to the game
-function sDone(){ document.querySelectorAll("#pDone>*").forEach(el => { if (el.id !== "sBox") el.hidden = true; }); $("sBox").hidden = false; save();
-  const a = draws(), box = $("sPrev"); box.innerHTML = "";
-  for (let i = 0; i < NSL; i++) { if (MODE === "8" && i !== si) continue; const c = document.createElement("canvas"); c.width = 8; c.height = 16; if (i === si) c.className = "on"; const x = c.getContext("2d"), h = a[slotOf(i)];
-    if (h) for (let k = 0; k < 128; k++) { const v = parseInt(h[k], 16); if (v === 15) continue; x.fillStyle = "#" + DPAL[v]; x.fillRect(k % 8, Math.floor(k / 8), 1, 1); } box.appendChild(c); }
-  $("sTxt").textContent = MODE === "r" ? `Řada ${ROWN} kostek je uložená a zapnutá – kostky se ve spirále budou střídat v tomhle pořadí. Řada má svá vlastní místa, kresby v šatníku zůstanou.` : `Kresba je uložená v šatníku na místě ${slotOf(si) + 1}. Nasadíš ji v šatníku v Kresbě.`; }
-$("sBack").onclick = () => { save(); location.href = GAME + "/"; };
-$("toGame").onclick = () => { try { save(); } catch(e){} location.href = GAME + "/"; };   // (Karel 20:23) a way back to the game from anywhere in the Atelier – what you drew stays kept
-// the live previews: the small one in the corner, the big ones in the tabs, the spiral in Hotovo
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const plain = (pg, x, y, w, h, v) => { pg.save(); rr(pg, x, y, w, h, w * .12); pg.fillStyle = "#efeae0"; pg.fill(); pg.strokeStyle = "rgba(0,0,0,.45)"; pg.lineWidth = 1; pg.stroke(); pg.strokeStyle = "rgba(0,0,0,.3)"; pg.beginPath(); pg.moveTo(x + w * .12, y + h / 2); pg.lineTo(x + w * .88, y + h / 2); pg.stroke();
-  pg.fillStyle = "#26262b"; [0, 1].forEach(k => (PL[v[k]] || []).forEach(([a, b]) => { pg.beginPath(); pg.arc(x + w / 2 + a * w * .27, y + h / 4 + k * h / 2 + b * w * .27, w * .09, 0, 7); pg.fill(); })); pg.restore(); };
-const SP = [[3,1],[6,2],[2,6],[4,4],[1,5],[5,3],[0,4],[6,6],[2,2]];
-function frame(t){ if (reduce) t = 1500;
-  const one = (id, w, h) => { const c = $(id), x = c.getContext("2d"); x.clearRect(0, 0, c.width, c.height); domino(x, 2, 2, w - 4, h - 4, vals, t, true); };
-  if (tab === "draw") one("tc", 92, 176);
-  else if (tab === "pips") one("bp1", 128, 256);
-  else if (tab === "fx") one("bp2", 128, 256);
-  else { const c = $("pv"), pg = c.getContext("2d"); pg.clearRect(0, 0, 440, 330);
-    domino(pg, 24, 16, 120, 240, vals, t, true);
-    pg.fillStyle = "#c9b89a"; pg.font = "600 12px Inter,sans-serif"; pg.fillText("Zblízka (pod lupou)", 24, 278);
-    domino(pg, 170, 16, 46, 92, vals, t, true); domino(pg, 228, 16, 24, 48, vals, t, true); domino(pg, 262, 16, 14, 28, vals, t, true);
-    pg.fillText("Ve spirále", 170, 128);
-    const cx = 330, cy = 250; for (let i = 0; i < 9; i++) { const a = -2.6 + i * .42, r = 96 - i * 5, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * .55, s = 1 - i * .06, w = 20 * s, h = 40 * s;
-      pg.save(); pg.translate(x, y); pg.rotate(a + Math.PI / 2); if (i % 3 === 1) domino(pg, -w / 2, -h / 2, w, h, SP[i], t, true); else plain(pg, -w / 2, -h / 2, w, h, SP[i]); pg.restore(); }
-    pg.fillText("každá třetí je prémiová", 250, 318); }
-  if (!reduce) requestAnimationFrame(frame); }
-new ResizeObserver(() => { if (tab === "draw") resize(); }).observe(bd);
-document.querySelectorAll("[data-mode]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.mode === MODE)); b.onclick = () => { if (b.dataset.mode === MODE) return; save(); location.search = b.dataset.mode === "8" ? "?k=8&s=" + Math.max(0, draws().indexOf("")) : b.dataset.mode === "r" ? "?k=r&n=" + ROWN : "?k=32"; }; });
-if (BS > 1) { document.querySelectorAll('[data-tab="pips"],[data-tab="fx"]').forEach(b => b.hidden = true); document.title = MODE === "r" ? "Ateliér – řada · Do-Mi-Oh-YEAH!" : "Ateliér – kresba · Do-Mi-Oh-YEAH!";
-  const navP = () => { $("nav").hidden = false; $("navT").textContent = MODE === "r" ? `Řada · kostka ${si + 1} z ${NSL}` : `Kresba ${si + 1} z 10`; };
-  const go = k => { save(); si = (si + k + NSL) % NSL; hexIn(draws()[slotOf(si)]); hist.length = 0; fut.length = 0; rebuild(); render(); drawTools(); navP(); if (window.rowStrip) rowStrip(); if (tab === "done") sDone(); };
-  $("navL").onclick = () => go(-1); $("navR").onclick = () => go(1); navP();
-  // (16:14) drawing a row: under the preview the row's other dominoes, small; a tap goes to that one
-  if (MODE === "r") { const rs = document.createElement("div"); rs.id = "rowStrip"; rs.setAttribute("aria-label", "Kostky řady"); $("board").appendChild(rs);
-    window.rowStrip = () => { const a = draws(); rs.innerHTML = "";
-      for (let i = 0; i < NSL; i++) { const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Kostka ${i + 1}`); if (i === si) b.setAttribute("aria-current", "true");
-        const c = document.createElement("canvas"); c.width = 8; c.height = 16; const x = c.getContext("2d"), h = i === si ? hexOut() : a[slotOf(i)];
-        if (h) for (let k = 0; k < 128; k++) { const v = parseInt(h[k], 16); if (v === 15) continue; x.fillStyle = "#" + DPAL[v]; x.fillRect(k % 8, Math.floor(k / 8), 1, 1); }
-        b.appendChild(c); b.onclick = () => { if (i !== si) go(i - si); }; rs.appendChild(b); } };
-    rowStrip(); } }
-rebuild(); drawTools(); resize(); requestAnimationFrame(frame);
-if (loaded || ls.get("dmp1seen")) $("coach").hidden = true; ls.set("dmp1seen", "1");
-// the big Do-Miss: while it takes entries, the domino goes to the game (it sends it as the player's entry); ?dm=1 opens Hotovo
-if (/[?&]dm=1/.test(location.search)) tabTo("done");
-fetch((/(^domiohtest\.|--)/.test(location.hostname) ? "https://domiohtest-default-rtdb.europe-west1.firebasedatabase.app" : "https://do-mi-oh-yeah-b85ca-default-rtdb.europe-west1.firebasedatabase.app") + "/dm/c.json").then(r => r.json()).then(c => {
-  // (16:15) which contest takes entries now: the big one (drawn 32 × 64 here) or the weekly one (the 8 × 16 drawing) – the tile under Další follows it
-  if (!c || c.done || !(typeof c.sub === "number" && Date.now() < c.sub)) return;
-  window.DMK = c.a === 1 ? "big" : "week"; if (c.a !== 1 || BS !== 1) return;
-  $("dmBox").hidden = false; if (c.th) $("dmTh").textContent = "Téma: " + String(c.th).slice(0, 80);
-  $("dmSend").onclick = () => { const code = showCode(); const ok = () => { location.href = GAME + "/atelier.html?dm=1"; };   // the game cannot take the domino from another address yet: the code goes over by hand, through the Atelier in the game
-    const go = $("dmGo"); go.hidden = false; go.onclick = ok;
-    const no = () => { $("code").value = code; $("code").closest("details").open = true; $("code").select(); toast("Zkopíruj kód ručně z políčka dole"); };
-    try { navigator.clipboard.writeText(code).then(() => toast("Kód zkopírovaný"), no); } catch(e){ no(); } };
-}).catch(() => {});
-}
-</script>
-</body>
-</html>
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const TOOLS=[['pen','Tužka','B','M4 20l1-5L16 4l4 4L9 19z'],['er','Guma','E','M4 15l9-9 7 7-6 6H8zM9 10l7 7'],['fill','Výplň','G','M5 12l7-7 7 7-7 7zM12 5V2M20 16c2 3 1 4 0 4s-2-1 0-4'],['line','Čára','L','M5 19L19 5'],['rect','Obdélník','R','M4 6h16v12H4z'],['circ','Kruh','C','M12 4a8 8 0 1 0 .1 0z'],['pick','Kapátko','I','M4 20l1-4 8-8 3 3-8 8zM13 6l5 5M16 3l5 5'],['stamp','Razítko','S','M5 20h14M6 16h12v-3h-4c0-3 2-4 2-6a4 4 0 0 0-8 0c0 2 2 3 2 6H6z'],['cut','Vystřihnout','X','M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4'],['text','Písmo','T','M5 6h14M12 6v13M9 19h6'],['move','Posunout','P','M5 12h14M15 8l4 4-4 4M9 8l-4 4 4 4'],['m1','Třpyt','1','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z'],['m2','Žhnutí','2','M12 3c3 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3 0-3 0-5 0-7z'],['m0','Bez efektu','0','M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM4 4l16 16'],['hand','Ruka','H','M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3']];
+const TABS=['Barvy','Razítka','Tečky','Efekty','Věc 3D','Nápad','Hotovo'];
+const FX=[['lesk','Přejezd lesku',1],['trpyt','Třpyt',1],['zar','Žhnutí',1],['jiskry','Jiskry',2],['dech','Dýchání',1,1],['snih','Sníh',1,1],['dest','Kapky deště',1,1],['bubl','Bublinky',1,1],['listi','Padající listí',1,1],['duha','Duha',2,1],['plam','Plamínky',2,1],['vlny','Vlnění',3,1]],MAXL=5;
+const DO=['Nic, jen být','Blikat','Točit se','Skákat','Měnit barvu'];
+const LAT={Cylindr:[.95,.95,.55,.55,.55,.58,.6],Čaroděj:[1,.9,.5,.4,.28,.15,.02],Buřinka:[.9,.88,.55,.58,.55,.42,.1],Zvonek:[.75,.6,.5,.45,.38,.2,.1],Váza:[.4,.65,.75,.6,.32,.3,.45]};
+const near=h=>{const v=s=>[1,3,5].map(i=>parseInt(s.substr(i,2),16)),a=v('#'+h);let m=0,d=1e9;PAL0.forEach((c,i)=>{const q=v(c).reduce((s,x,k)=>s+(x-a[k])**2,0);if(q<d){d=q;m=i}});return m};
+const READY=ST.map(([,G])=>{const s=Array(144).fill(T),h=G.length,w=G[0].length;G.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!='.')s[(j+((12-h)>>1))*12+i+((12-w)>>1)]=c=='#'?14:near(SC[c])}));return s});
+// ---------- výchozí obrázek: západ slunce nad mořem ----------
+function sample(){const p=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let c=y<8?29:y<14?28:y<20?7:y<26?11:y<32?10:0;const d=Math.hypot(x-16,y-24);if(d<8)c=d<6?13:14;
+ if(y>=32){const w=Math.sin(x*.6+y*1.1)*1.2+(y-32);c=w<5?24:w<14?25:26;if(Math.abs(x-16)<7-(y-32)*.2&&(y+(x>>2))%4==0)c=14;if((x*7+y*5)%31==0)c=23}
+ if(y>=22&&y<32&&x>=20&&x<20+(y-22)*.7)c=1;if(y>=31&&y<34&&x>17-(33-y)&&x<27+(33-y))c=31;p.push(c)}return p}
+const S={px:sample(),mk:Array(W*H).fill(0),pal:PAL0.slice(),div:'#fff7e0',full:false,own:0,
+ F:{l:{sp:.5,w:.16,a:28,s:.45,c:'#ffffff'},t:{sp:1.2,s:.95,c:'#fff6d0'},z:{sp:.7,s:.65,c:'#ff8a30'},j:{n:3,sp:1,c:'#bfe0ff'}},col:14,tool:'pen',mir:false,sz:1,zoom:1,pd:true,tab:'Efekty',stamps:READY,si:0,ed:Array(144).fill(T),
+ pip:{c:'#fff7e0',s:'kruh',z:3,d:'Nic, jen být',note:'',own:Array(49).fill(0)},fx:['lesk'],lat:{on:false,r:LAT.Čaroděj.slice(),c:29,c2:14,n:24,k:1,h:1,t:12},note:{k:'Nový efekt',t:''}};
+// ---------- kód kostky DMP1 (stejný čte hra v prem.js; co hra ještě neumí, je navíc v poli x a hra ho přeskočí) ----------
+const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg',KEY={lesk:'l',trpyt:'t',zar:'z',jiskry:'j'},hx=c=>/^#?[0-9a-f]{6}$/i.test(c)?(c[0]=='#'?c:'#'+c):null;
+const rle=a=>{let o='',i=0;while(i<a.length){let n=1;while(i+n<a.length&&a[i+n]===a[i])n++;o+=(n>1?n:'')+AB[a[i]];i+=n}return o};
+const unrle=(s,len,max)=>{const a=[];let n='';for(const c of String(s)){if(c>='0'&&c<='9'){n+=c;continue}const v=AB.indexOf(c);if(v<0||v>max)throw 0;for(let k=n?Math.min(+n,len):1;k-->0&&a.length<len;)a.push(v);n=''}if(a.length!=len)throw 0;return a};
+function pack(){const fx={};for(const k in KEY)fx[KEY[k]]={on:S.fx.includes(k)?1:0,...S.F[KEY[k]]};
+ const o={v:1,p:S.pal.map(c=>c.slice(1)),g:rle(S.px),m:rle(S.mk),pp:{c:S.pip.c,s:S.pip.s,z:S.pip.z,st:rle(S.pip.own.map(Number))},d:S.div,fx},x={},f=S.fx.filter(k=>!KEY[k]);
+ if(f.length)x.f=f;if(S.pip.d!=DO[0])x.d=S.pip.d;if(S.pip.note.trim())x.n=S.pip.note.trim();if(S.lat.on)x.l=S.lat;if(Object.keys(x).length)o.x=x;return o}
+const code=()=>'DMP1.'+btoa(unescape(encodeURIComponent(JSON.stringify(pack()))));
+const num=(v,a,b,d)=>{v=parseFloat(v);return isFinite(v)?Math.max(a,Math.min(b,v)):d};
+function unpack(s){s=String(s).trim();if(!s.startsWith('DMP1.'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(s.slice(5)))));if(!o||o.v!==1)throw 0;const pal=o.p.map(hx);if(pal.length!=32||pal.some(c=>!c))throw 0;
+ const px=unrle(o.g,W*H,T),mk=unrle(o.m,W*H,2),own=unrle(o.pp.st,49,1);if(!SHP.some(q=>q[0]==o.pp.s))throw 0;const F=o.fx||{},x=o.x&&typeof o.x=='object'?o.x:{};
+ S.px=px;S.mk=mk;S.pal=PAL=pal;S.div=hx(o.d)||'#000000';S.fx=Object.keys(KEY).filter(k=>F[KEY[k]]?.on).concat((Array.isArray(x.f)?x.f:[]).filter(k=>!KEY[k]&&FX.some(q=>q[0]==k)));
+ for(const[k,,sl]of FXP){const q=F[k]||{};for(const[p,,a,b]of sl)S.F[k][p]=num(q[p],a,b,S.F[k][p]);S.F[k].c=hx(q.c)||S.F[k].c}
+ S.pip={c:hx(o.pp.c)||'#ffffff',s:o.pp.s,z:num(o.pp.z,1.6,4.5,3),own,d:DO.includes(x.d)?x.d:DO[0],note:typeof x.n=='string'?x.n.slice(0,300):''};
+ const l=x.l;S.lat.on=false;if(l&&Array.isArray(l.r)&&l.r.length==7)S.lat={on:true,r:l.r.map(v=>num(v,.02,1,.5)),c:num(l.c,0,31,29)|0,c2:num(l.c2,0,31,14)|0,n:[24,6,4].includes(l.n)?l.n:24,k:num(l.k,.5,1.4,1),h:num(l.h,.4,1.6,1),t:num(l.t,-30,30,0)}}
+const SHP=[['kruh','Kolečko'],['ctverec','Čtvereček'],['kosoc','Kosočtverec'],['hvezda','Hvězda'],['srdce','Srdce'],['vlastni','Vlastní']];
+const FXP=[['l','Přejezd lesku',[['sp','Rychlost',.1,3,.1],['w','Šířka',.04,.5,.01],['a','Úhel',-80,80,1],['s','Síla',0,1,.05]]],['t','Třpyt',[['sp','Rychlost',.1,4,.1],['s','Síla',0,1,.05]]],['z','Žhnutí',[['sp','Rychlost',.1,4,.1],['s','Síla',0,1,.05]]],['j','Jiskry',[['n','Počet',1,8,1],['sp','Rychlost',.1,4,.1]]]];
+// kresba je pod stejným klíčem jako ve starém Ateliéru, takže rozkreslená kostka zůstane
+let first=true;
+try{const s=localStorage.getItem('dmp1');if(s){unpack(s);first=false}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem('atelier2')||'null');if(s){if(Array.isArray(s.stamps))S.stamps=READY.concat(s.stamps.filter(a=>Array.isArray(a)&&a.length==144));if(Array.isArray(s.lat?.r)&&!S.lat.on)S.lat={...s.lat,on:false};S.own=s.own|0;for(const k of['col','tool','tab','note','sz'])if(s[k]!=null)S[k]=s[k]}}catch(e){}
+const save=()=>{try{localStorage.setItem('dmp1',code());localStorage.setItem('atelier2',JSON.stringify({stamps:S.stamps.slice(READY.length),lat:S.lat,own:S.own,col:S.col,tool:S.tool,tab:S.tab,note:S.note,sz:S.sz}))}catch(e){}};
+let un=[],re=[],prev=null,box=null,ang=.5;
+const cur=()=>({px:S.px.slice(),mk:S.mk.slice(),pal:S.pal.slice()}),back=q=>{S.px=q.px;S.mk=q.mk;S.pal=PAL=q.pal};
+const snap=()=>{un.push(cur());if(un.length>60)un.shift();re=[];ub()},ub=()=>{$('undo').disabled=!un.length;$('redo').disabled=!re.length};
+// ---------- kreslení ----------
+const cv=$('cv'),g=cv.getContext('2d');let cell=8;
+const put=(a,x,y,c)=>{const f=(x,y)=>{if(x>=0&&y>=0&&x<W&&y<H)a[y*W+x]=c};f(x,y);if(S.mir)f(W-1-x,y)};
+const dot=(a,x,y,c)=>{const o=S.sz>>1;for(let j=0;j<S.sz;j++)for(let i=0;i<S.sz;i++)put(a,x+i-o,y+j-o,c)};
+function line(a,x0,y0,x1,y1,c){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);for(let i=0;i<=n;i++)dot(a,Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),c)}
+function shape(a,k,x0,y0,x1,y1,c){if(k=='line')return line(a,x0,y0,x1,y1,c);
+ if(S.full&&k!='line'){const X=Math.min(x0,x1),Y=Math.min(y0,y1),w=Math.abs(x1-x0),h=Math.abs(y1-y0);for(let j=0;j<=h;j++)for(let i=0;i<=w;i++)if(k=='rect'||((i-w/2)/(w/2+.5))**2+((j-h/2)/(h/2+.5))**2<=1)put(a,X+i,Y+j,c);return}
+ if(k=='rect'){line(a,x0,y0,x1,y0,c);line(a,x1,y0,x1,y1,c);line(a,x1,y1,x0,y1,c);line(a,x0,y1,x0,y0,c);return}
+ const cx=(x0+x1)/2,cy=(y0+y1)/2,rx=Math.abs(x1-x0)/2,ry=Math.abs(y1-y0)/2,n=Math.ceil((rx+ry)*8)+8;for(let i=0;i<n;i++)dot(a,Math.round(cx+rx*Math.cos(i/n*6.2832)),Math.round(cy+ry*Math.sin(i/n*6.2832)),c)}
+function flood(x,y,c){const a=S.px,o=a[y*W+x];if(o==c)return;const q=[[x,y]];while(q.length){const[i,j]=q.pop();if(i<0||j<0||i>=W||j>=H||a[j*W+i]!=o)continue;a[j*W+i]=c;q.push([i+1,j],[i-1,j],[i,j+1],[i,j-1])}}
+const stampAt=(a,x,y)=>{const s=S.stamps[S.si];if(s)s.forEach((c,i)=>{if(c!=T)put(a,x-6+i%12,y-6+(i/12|0),c)})};
+const mark=(x,y)=>{const v={m1:1,m2:2,m0:0}[S.tool];put(S.mk,x,y,v)};
+function write(a,x,y){for(let q of $('txt').value.toUpperCase()){const G=FONT[ACC[q]||q]||FONT['?'];for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(G[j][i]=='#')put(a,x+i,y+j,S.col);x+=4}}
+const shift=(a,dx,dy,e)=>a.map((_,i)=>{const x=i%W-dx,y=(i/W|0)-dy;return x>=0&&y>=0&&x<W&&y<H?a[y*W+x]:e});
+const POS=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
+function pipPath(c,x,y,r,t,i){const p=S.pip,on=!calm&&t!=null;c.save();let a=1;c.fillStyle=p.c;
+ if(on){if(p.d=='Blikat')a=.35+.65*Math.abs(Math.sin(t*2+i));if(p.d=='Měnit barvu')c.fillStyle=`hsl(${(t*60+i*40)%360} 90% 72%)`}
+ c.globalAlpha*=a;c.translate(x,y-(on&&p.d=='Skákat'?Math.abs(Math.sin(t*4+i*.6))*r*.7:0));if(on&&p.d=='Točit se')c.rotate(t*2);
+ c.beginPath();if(p.s=='kruh')c.arc(0,0,r,0,7);else if(p.s=='ctverec')c.rect(-r*.9,-r*.9,r*1.8,r*1.8);else if(p.s=='kosoc'){c.moveTo(0,-r*1.2);c.lineTo(r,0);c.lineTo(0,r*1.2);c.lineTo(-r,0)}
+ else if(p.s=='hvezda')for(let k=0;k<10;k++){const z=k*Math.PI/5-Math.PI/2,q=k%2?r*.48:r*1.25;c.lineTo(Math.cos(z)*q,Math.sin(z)*q)}
+ else if(p.s=='srdce'){c.moveTo(0,r);c.bezierCurveTo(-r*1.6,-r*.2,-r*.6,-r*1.4,0,-r*.45);c.bezierCurveTo(r*.6,-r*1.4,r*1.6,-r*.2,0,r)}
+ else p.own.forEach((v,k)=>{const q=r*2/7;if(v)c.rect(-r+k%7*q,-r+(k/7|0)*q,q+.3,q+.3)});
+ c.fill();c.restore()}
+const pips=(c,w,t)=>{let i=0;[[5,.5],[6,1.5]].forEach(([n,m])=>POS[n].forEach(([a,b])=>pipPath(c,w*(.5+a*8.5/32),w*(m+b*8.5/32),w*S.pip.z/32,t,i++)))};
+function paint(){const d=$('desk'),fit=Math.min((d.clientWidth-20)/W,(d.clientHeight-20)/H);cell=Math.max(3,Math.floor(fit*S.zoom));const dpr=devicePixelRatio||1;
+ cv.width=W*cell*dpr;cv.height=H*cell*dpr;cv.style.width=W*cell+'px';cv.style.height=H*cell+'px';g.setTransform(dpr,0,0,dpr,0,0);const a=prev||S.px;
+ for(let i=0;i<a.length;i++){const x=i%W,y=i/W|0;g.fillStyle=a[i]==T?((x+y)%2?'#6b6b6b':'#858585'):PAL[a[i]];g.fillRect(x*cell,y*cell,cell,cell)}
+ if(cell>5){g.fillStyle='#0002';for(let x=1;x<W;x++)g.fillRect(x*cell,0,1,H*cell);for(let y=1;y<H;y++)g.fillRect(0,y*cell,W*cell,1)}
+ S.mk.forEach((m,i)=>{if(!m)return;g.beginPath();g.arc((i%W+.5)*cell,((i/W|0)+.5)*cell,Math.max(1.5,cell*.24),0,7);g.fillStyle=m==1?'#9ef3ff':'#ff9a3c';g.fill();g.strokeStyle='#000';g.lineWidth=1;g.stroke()});g.fillStyle='#fff9';g.fillRect(0,32*cell-1,W*cell,2);if(S.pd){g.globalAlpha=.45;pips(g,W*cell,null);g.globalAlpha=1}
+ if(box){g.strokeStyle='#f4d27a';g.lineWidth=3;g.strokeRect(box[0]*cell,box[1]*cell,box[2]*cell,box[3]*cell)}}
+const at=e=>{const r=cv.getBoundingClientRect();return[Math.floor((e.clientX-r.left)/cell),Math.floor((e.clientY-r.top)/cell)]};
+let d0=null,lp=null,mv0=null;const P2=new Map();let pin=null;
+cv.onpointerdown=e=>{if(S.tool=='hand')return;P2.set(e.pointerId,[e.clientX,e.clientY]);if(P2.size==2){if(d0&&S.tool!='cut'&&un.length)back(un.pop());d0=null;prev=null;box=null;const[a,b]=[...P2.values()];pin=[Math.hypot(a[0]-b[0],a[1]-b[1]),S.zoom,(a[0]+b[0])/2,(a[1]+b[1])/2];paint();ub();save();return}const[x,y]=at(e);if(x<0||y<0||x>=W||y>=H)return;cv.setPointerCapture(e.pointerId);const k=S.tool,c=k=='er'?T:S.col;
+ if(k=='pick'){const v=S.px[y*W+x];if(v!=T)S.col=v;setTool('pen');panel();return}
+ if(k=='cut'){d0=[x,y];return}snap();
+ const mm=k[0]=='m'&&k!='move';if(mm){d0=lp=[x,y];mark(x,y)}else if(k=='text')write(S.px,x,y);else if(k=='move'){d0=[x,y];mv0=cur()}
+ else if(k=='fill'){flood(x,y,c);if(S.mir)flood(W-1-x,y,c)}else if(k=='stamp')stampAt(S.px,x,y);else{d0=lp=[x,y];if(k=='pen'||k=='er')dot(S.px,x,y,c);else{prev=S.px.slice();shape(prev,k,x,y,x,y,c)}}paint();save()};
+cv.onpointermove=e=>{if(P2.has(e.pointerId))P2.set(e.pointerId,[e.clientX,e.clientY]);if(pin){if(P2.size<2)return;const[a,b]=[...P2.values()],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],D=$('desk'),z=S.zoom;S.zoom=Math.max(1,Math.min(5,pin[1]*Math.hypot(a[0]-b[0],a[1]-b[1])/pin[0]));if(S.zoom!=z){const f=S.zoom/z,B=D.getBoundingClientRect(),u=m[0]-B.left,v=m[1]-B.top,sx=(D.scrollLeft+u)*f-u,sy=(D.scrollTop+v)*f-v;paint();D.scrollLeft=sx;D.scrollTop=sy}D.scrollLeft-=m[0]-pin[2];D.scrollTop-=m[1]-pin[3];pin[2]=m[0];pin[3]=m[1];return}
+ const[x,y]=at(e);$('pos').textContent=x>=0&&y>=0&&x<W&&y<H?`${x+1} × ${y+1}`:'';const k=S.tool;
+ if(k=='stamp'&&!d0&&e.pointerType=='mouse'){prev=S.px.slice();stampAt(prev,x,y);paint();return}if(!d0)return;
+ if(k=='cut'){const x0=Math.max(0,Math.min(d0[0],x)),y0=Math.max(0,Math.min(d0[1],y));box=[x0,y0,Math.min(12,Math.abs(x-d0[0])+1,W-x0),Math.min(12,Math.abs(y-d0[1])+1,H-y0)];paint();return}
+ if(k=='move'){const q=[x-d0[0],y-d0[1]];S.px=shift(mv0.px,...q,T);S.mk=shift(mv0.mk,...q,0)}else if(k[0]=='m'){const n=Math.max(Math.abs(x-lp[0]),Math.abs(y-lp[1]),1);for(let i=0;i<=n;i++)mark(Math.round(lp[0]+(x-lp[0])*i/n),Math.round(lp[1]+(y-lp[1])*i/n));lp=[x,y]}
+ else if(k=='pen'||k=='er'){line(S.px,lp[0],lp[1],x,y,k=='er'?T:S.col);lp=[x,y]}else{prev=S.px.slice();shape(prev,k,d0[0],d0[1],x,y,S.col)}paint()};
+cv.onpointerup=cv.onpointercancel=e=>{P2.delete(e.pointerId);if(pin){if(!P2.size)pin=null;return}if(S.tool=='cut'&&box){const s=Array(144).fill(T),[x,y,w,h]=box,ox=(12-w)>>1,oy=(12-h)>>1;for(let j=0;j<h;j++)for(let i=0;i<w;i++)s[(j+oy)*12+i+ox]=S.px[(y+j)*W+x+i];
+  S.stamps.push(s);S.si=S.stamps.length-1;box=null;d0=null;S.tab='Razítka';setTool('stamp');tabs();panel();save();paint();return}
+ if(prev&&d0)S.px=prev;prev=null;d0=null;mv0=null;const f={m1:'trpyt',m2:'zar'}[S.tool];if(f&&!S.fx.includes(f)&&loadN()<MAXL){S.fx.push(f);if(S.tab=='Efekty')panel()}paint();save()};
+cv.onpointerleave=()=>{if(!d0&&prev){prev=null;paint()}$('pos').textContent=''};
+function setTool(k){S.tool=k;prev=null;cv.style.touchAction=k=='hand'?'auto':'none';cv.style.cursor=k=='hand'?'grab':k=='move'?'move':'crosshair';$('full').hidden=k!='rect'&&k!='circ';$('txt').hidden=k!='text';$('tools').innerHTML=TOOLS.map(([i,l,q,p])=>`<button data-t="${i}" aria-pressed="${i==k}" title="${l} (${q})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${l=='Vystřihnout'?'Výstřih':l}</button>`).join('')}
+// ---------- 3D: tvar otočený kolem osy ----------
+function lathe(c,cx,by,s,a){const L=S.lat,N=L.n,M=L.r.length,Q=[],ti=.32,ty=i=>i/(M-1)*1.25*L.h;
+ const P=(i,k)=>{const z=a+k/N*6.2832,r=L.r[i]*.62,X=Math.cos(z)*r,Z=Math.sin(z)*r,Y=ty(i);return[cx+X*s,by-(Y*Math.cos(ti)-Z*Math.sin(ti)*-1)*s,Z]};
+ for(let i=0;i<M-1;i++)for(let k=0;k<N;k++){const q=[P(i,k),P(i,k+1),P(i+1,k+1),P(i+1,k)];const z=a+(k+.5)/N*6.2832;Q.push([q,(q[0][2]+q[1][2]+q[2][2]+q[3][2])/4,.62+.38*Math.max(0,Math.sin(z)*.6-Math.cos(z)*.7),i==2?L.c2:L.c])}
+ for(const i of[0,M-1]){const q=[];for(let k=0;k<N;k++)q.push(P(i,k));Q.push([q,i?0.001:-9,.95,L.c])}
+ Q.sort((x,y)=>x[1]-y[1]);for(const[q,,l,col]of Q){const n=parseInt(PAL[col].slice(1),16),m=v=>Math.round(v*l);c.fillStyle=c.strokeStyle=`rgb(${m(n>>16)},${m(n>>8&255)},${m(n&255)})`;c.lineWidth=.8;c.beginPath();q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke()}}
+// ---------- živý náhled a efekty ----------
+const off=document.createElement('canvas');off.width=W;off.height=H;const og=off.getContext('2d'),rnd=i=>{const x=Math.sin(i*127.1+3.7)*43758.5;return x-Math.floor(x)};
+function domino(c,x,y,w,t){const h=w*2,F=new Set(S.fx);og.clearRect(0,0,W,H);(prev||S.px).forEach((v,i)=>{if(v!=T){og.fillStyle=PAL[v];og.fillRect(i%W,i/W|0,1,1)}});
+ c.save();c.translate(x,y);if(F.has('dech')){const k=1+.025*Math.sin(t*2);c.scale(k,k)}c.translate(-w/2,-h/2);
+ c.save();c.shadowColor='#000b';c.shadowBlur=w*.12;c.shadowOffsetY=w*.06;c.fillStyle='#8d8064';c.beginPath();c.roundRect(w*.05,w*.05,w,h,w*.11);c.fill();c.restore();
+ c.save();c.beginPath();c.roundRect(0,0,w,h,w*.11);c.clip();c.fillStyle='#f4efe4';c.fillRect(0,0,w,h);c.imageSmoothingEnabled=false;
+ if(F.has('vlny'))for(let j=0;j<H;j++)c.drawImage(off,0,j,W,1,Math.sin(t*3+j*.25)*w*.02-w*.02,j*h/H,w*1.04,h/H+.6);else c.drawImage(off,0,0,w,h);
+ if(F.has('duha')){c.globalCompositeOperation='overlay';const q=c.createLinearGradient(0,0,w,h);for(let i=0;i<=6;i++)q.addColorStop(i/6,`hsla(${(i*60+t*50)%360},90%,60%,.75)`);c.fillStyle=q;c.fillRect(0,0,w,h);c.globalCompositeOperation='source-over'}
+ const many=(n,f)=>{for(let i=0;i<n;i++)f(rnd(i)*w,rnd(i+50),i)};
+ if(F.has('snih'))many(22,(X,r,i)=>{c.fillStyle='#fffd';c.beginPath();c.arc(X+Math.sin(t+i)*w*.03,((r+t*(.05+r*.05))%1)*h,w*(.01+r*.012),0,7);c.fill()});
+ if(F.has('dest'))many(16,(X,r)=>{c.fillStyle='#cfe8ffcc';c.beginPath();c.ellipse(X,((r+t*.35)%1)*h,w*.008,w*.045,0,0,7);c.fill()});
+ if(F.has('bubl'))many(12,(X,r,i)=>{c.strokeStyle='#fffc';c.lineWidth=w*.009;c.beginPath();c.arc(X+Math.sin(t*1.5+i)*w*.03,h-((r+t*.12)%1)*h,w*(.02+r*.03),0,7);c.stroke()});
+ if(F.has('listi'))many(9,(X,r,i)=>{c.save();c.translate(X+Math.sin(t*1.3+i)*w*.09,((r+t*.09)%1)*h);c.rotate(Math.sin(t*2+i)*1.2);c.fillStyle=['#ff9a3c','#d35a12','#f5c84a'][i%3];c.beginPath();c.ellipse(0,0,w*.045,w*.02,0,0,7);c.fill();c.restore()});
+ if(F.has('plam'))many(26,(X,r,i)=>{const q=(r+t*.7)%1;c.globalAlpha=1-q;c.fillStyle=q<.35?'#fff0a0':q<.65?'#ff9a3c':'#c81e3a';c.beginPath();c.arc(X,h-q*h*.28,w*.05*(1-q*.6),0,7);c.fill();c.globalAlpha=1});
+ const B=S.F,U=w/W,hs=i=>((i*2654435761)>>>0)/4294967296*6.283,A=(q,a)=>q+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');
+ if(F.has('zar')){c.globalCompositeOperation='lighter';S.mk.forEach((m,i)=>{if(m!=2)return;const a=B.z.s*(.45+.55*Math.sin(t*B.z.sp*4+hs(i)))*(.6+.4*Math.sin(t*B.z.sp*7.3+hs(i+9)));if(a<=0)return;c.fillStyle=A(B.z.c,a*.55);c.beginPath();c.arc((i%W+.5)*U,((i/W|0)+.5)*U,U*1.6,0,7);c.fill()});c.globalCompositeOperation='source-over'}
+ c.strokeStyle=S.div;c.lineWidth=Math.max(1,U*.9);c.beginPath();c.moveTo(U*3,h/2);c.lineTo(w-U*3,h/2);c.stroke();pips(c,w,t);
+ if(F.has('trpyt')){c.fillStyle=B.t.c;S.mk.forEach((m,i)=>{if(m!=1)return;const a=B.t.s*Math.max(0,Math.sin(t*B.t.sp*3+hs(i)))**6;if(a<.02)return;const X=(i%W+.5)*U,Y=((i/W|0)+.5)*U,R=U*(.6+2.4*a);c.globalAlpha=Math.min(1,a*1.2);c.beginPath();for(let k=0;k<8;k++){const q=k%2?R*.2:R;c.lineTo(X+q*Math.cos(k*.785),Y+q*Math.sin(k*.785))}c.fill()});c.globalAlpha=1}
+ if(F.has('lesk')){const D=Math.hypot(w,h),p=(t*B.l.sp*.35)%1.6-.3,bw=D*B.l.w,X=-D/2+p*D;c.save();c.translate(w/2,h/2);c.rotate(B.l.a*Math.PI/180);const q=c.createLinearGradient(X-bw/2,0,X+bw/2,0);q.addColorStop(0,A(B.l.c,0));q.addColorStop(.5,A(B.l.c,B.l.s));q.addColorStop(1,A(B.l.c,0));c.fillStyle=q;c.fillRect(X-bw/2,-D,bw,D*2);c.restore()}
+ c.restore();if(F.has('jiskry')){const per=2*(w+h);for(let s=0;s<B.j.n;s++){const d=(t*B.j.sp*120+s*per/B.j.n)%per,[X,Y]=d<w?[d,0]:d<w+h?[w,d-w]:d<2*w+h?[2*w+h-d,h]:[0,per-d];c.strokeStyle=B.j.c;c.lineWidth=Math.max(1,U*.5);c.beginPath();c.moveTo(X,Y);for(let k=0;k<4;k++)c.lineTo(X+(Math.random()-.5)*U*7,Y+(Math.random()-.5)*U*7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(X,Y,Math.max(1,U*.9),0,7);c.fill()}}
+ if(S.lat.on){c.translate(w/2,w*.04);c.rotate(S.lat.t*Math.PI/180);lathe(c,0,0,w*.62*S.lat.k,ang)}c.restore()}
+const pv=$('pv'),pc=pv.getContext('2d');let drag=null;
+function frame(ms){const w=pv.clientWidth,h=pv.clientHeight,q=Math.min(2,devicePixelRatio||1);if(pv.width!=Math.round(w*q)||pv.height!=Math.round(h*q)){pv.width=w*q;pv.height=h*q}pc.setTransform(q,0,0,q,0,0);pc.clearRect(0,0,w,h);const t=calm?1:ms/1000;if(!drag&&!calm)ang=t*.6;
+ const top=S.lat.on?Math.min(1.25,.25+S.lat.h*S.lat.k*.72):.15,dw=Math.min(w*.56,(h-24)/(2+top));domino(pc,w/2,h/2+dw*top/2-dw*.04,dw,t);if(!calm)requestAnimationFrame(frame)}
+const again=()=>{if(calm)frame(0)};
+pv.onpointerdown=e=>{drag=[e.clientX,ang];pv.setPointerCapture(e.pointerId)};pv.onpointermove=e=>{if(drag){ang=drag[1]-(e.clientX-drag[0])*.015;again()}};pv.onpointerup=pv.onpointercancel=()=>{drag=null};
+// ---------- panely ----------
+const palH=(k,v)=>`<div class="pal">${PAL.map((c,i)=>`<button data-${k}="${i}" style="--c:${c}" aria-label="Barva ${i+1}" aria-pressed="${v==i}"></button>`).join('')}</div>`;
+const sl=(id,l,a,b,s,v)=>`<label class="s" for="${id}">${l}<input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`;
+const ch=(k,a,v)=>`<div class="row">${a.map(([i,l])=>`<button data-${k}="${i}" aria-pressed="${v==i}">${l}</button>`).join('')}</div>`;
+const loadN=()=>S.fx.reduce((a,k)=>a+FX.find(f=>f[0]==k)[2],0);
+const V={
+'Barvy':()=>`<h2>Barvy</h2>${palH('col',S.col)}<label class="row" for="ci"><input type="color" id="ci" value="${PAL[S.col]||'#ffffff'}">Namíchat vybranou barvu po svém</label><small>Kapátko (I) vezme barvu rovnou z kresby. Zkratky: B tužka, E guma, G výplň, Ctrl+Z zpět.</small>`,
+'Razítka':()=>`<h2>Moje razítka</h2><div class="st">${S.stamps.map((s,i)=>`<button data-si="${i}" aria-pressed="${S.si==i}" aria-label="Razítko ${i+1}"><canvas width="12" height="12"></canvas></button>`).join('')}</div>
+<h2>Nakreslit nové</h2><canvas id="se" width="228" height="228" aria-label="Plátno razítka 12 × 12"></canvas>${palH('col',S.col)}<div class="row"><button class="go" id="ss">Uložit razítko</button><button id="sc">Smazat plátno</button></div><small>Nebo použij Výstřih a vezmi si razítko přímo z kresby. Mazat body jde druhým klepnutím stejnou barvou.</small>`,
+'Tečky':()=>`<h2>Tvar teček</h2>${ch('ps',SHP,S.pip.s)}${S.pip.s=='vlastni'?`<div class="pal" style="grid-template-columns:repeat(7,1fr);max-width:220px">${S.pip.own.map((v,i)=>`<button data-po="${i}" style="--c:${v?S.pip.c:'#1d1611'}" aria-label="Bod ${i+1}" aria-pressed="${!!v}"></button>`).join('')}</div>`:''}
+${sl('pz','Velikost',1.6,4.5,.1,S.pip.z)}${palH('pc',PAL.indexOf(S.pip.c))}<div class="row"><input type="color" id="pi" value="${S.pip.c}"><label for="pi">barva teček</label><input type="color" id="di" value="${S.div}"><label for="di">barva čáry</label></div><h2>Co mají tečky dělat?</h2>${ch('pd',DO.map(x=>[x,x]),S.pip.d)}<label for="pn">Něco jiného? Napiš to vlastními slovy.</label><textarea id="pn" rows="3" maxlength="300" placeholder="Třeba: po položení se rozkutálejí a vrátí zpátky">${esc(S.pip.note)}</textarea><small>Pohyb teček a popis jdou v kódu kostky ke Karlovi. Hra je zatím neumí, uvidíš je jen tady.</small>`,
+'Efekty':()=>`<h2>Efekty</h2><div id="load" role="img" aria-label="Zátěž ${loadN()} z ${MAXL}"><i style="width:${loadN()/MAXL*100}%"></i></div><small>Zátěž ${loadN()} z ${MAXL}. Víc se nevejde, aby hra jela plynule i na slabším mobilu.</small>
+<div class="fx">${FX.map(([k,l,n,nw])=>{const on=S.fx.includes(k);return`<button data-fx="${k}" aria-pressed="${on}" ${!on&&loadN()+n>MAXL?'disabled':''}><span>${l}${nw?'<br><small style="color:inherit">zatím jen tady</small>':''}</span><b>${n}</b></button>`}).join('')}</div>${S.fx.includes('trpyt')||S.fx.includes('zar')?'<small>Místa pro třpyt a žhnutí namaluješ nástroji Třpyt a Žhnutí.</small>':''}
+${FXP.filter(([k])=>S.fx.some(f=>KEY[f]==k)).map(([k,l,s])=>`<b>${l}</b>${s.map(([p,n,a,b,st])=>sl('F-'+k+'-'+p,n,a,b,st,S.F[k][p])).join('')}<label class="s" for="C-${k}">Barva<input type="color" id="C-${k}" value="${S.F[k].c}"></label>`).join('')}<small>Efekty označené „zatím jen tady“ hra ještě neumí. V kódu kostky ale zůstanou, takže se neztratí.</small>`,
+'Věc 3D':()=>`<h2>Vytoč si věc</h2><small>Jako na hrnčířském kruhu: táhni puntíky do stran a tvar se otočí kolem osy.</small><canvas id="lat" aria-label="Obrys věci se sedmi body"></canvas>${ch('lp',Object.keys(LAT).map(k=>[k,k]),Object.keys(LAT).find(k=>LAT[k].join()==S.lat.r.join()))}
+${ch('ln',[[24,'Kulatá'],[6,'Šestihran'],[4,'Hranatá']],S.lat.n)}${sl('lk','Velikost',.5,1.4,.05,S.lat.k)}${sl('lh','Výška',.4,1.6,.05,S.lat.h)}${sl('lt','Náklon',-30,30,1,S.lat.t)}<b>Barva</b>${palH('lc',S.lat.c)}<b>Barva pásku</b>${palH('l2',S.lat.c2)}<small>Hra 3D věci z Ateliéru zatím neumí. Tvar jde v kódu kostky ke Karlovi.</small><button id="lo">${S.lat.on?'Sundat z kostky':'Nasadit na kostku'}</button>`,
+'Nápad':()=>`<h2>Napiš Karlovi nápad</h2><label for="nk">O čem to je</label><select id="nk">${['Nový efekt','Úprava Ateliéru','Funkce teček','Věc na kostku'].map(x=>`<option${x==S.note.k?' selected':''}>${x}</option>`).join('')}</select><label for="nt">Nápad</label><textarea id="nt" rows="4" maxlength="500" placeholder="Třeba: kostka, která se při bouřce rozsvítí">${esc(S.note.t)}</textarea><button class="go" id="ns">Zkopírovat zprávu i s kostkou</button><small>Zprávu pak vlož Karlovi do hry, do berušky 🐞 v chatu.</small>`,
+'Hotovo':()=>`<h2>Kostka je hotová?</h2><button class="go" id="cc">Zkopírovat kód kostky</button><small>Kresba se sama ukládá v tomhle prohlížeči. Kód pošli správci hry.</small>
+${DM!=null?`<div class="msg"><b>Velké Do-Miss</b>${DM?'<br>Téma: '+esc(DM):''}<br>Zkopíruj kód, otevři Ateliér ve hře, dole v Hotovo ho vlož, načti a odešli.<br><button id="dmgo" style="margin-top:8px">Otevřít Ateliér ve hře</button></div>`:''}
+<label for="ct">Vložit kód a načíst</label><textarea id="ct" rows="3" spellcheck="false" placeholder="DMP1.…"></textarea><button id="cl">Načíst kód</button>`};
+let DM=null;
+const copy=async(s,ok)=>{try{await navigator.clipboard.writeText(s);toast(ok)}catch(e){S.tab='Hotovo';tabs();panel();$('ct').value=s;$('ct').select();toast('Zkopíruj text ručně z políčka')}};
+const tabs=()=>{$('tabs').innerHTML=TABS.map(t=>`<button data-tab="${t}" aria-pressed="${t==S.tab}">${t}</button>`).join('')};
+function mini(c,s,z){const x=c.getContext('2d');s.forEach((v,i)=>{const a=i%12,b=i/12|0;if(v!=T){x.fillStyle=PAL[v];x.fillRect(a*z,b*z,z,z)}else if(z>1){x.fillStyle=(a+b)%2?'#2a2017':'#33281d';x.fillRect(a*z,b*z,z,z)}})}
+function latDraw(){const c=$('lat');if(!c)return;const w=c.clientWidth,h=c.clientHeight,q=devicePixelRatio||1,x=c.getContext('2d');c.width=w*q;c.height=h*q;x.scale(q,q);const M=S.lat.r.length,Y=i=>h-22-i*(h-44)/(M-1),R=Math.min(w*.42,150);
+ x.beginPath();S.lat.r.forEach((r,i)=>x.lineTo(w/2+r*R,Y(i)));for(let i=M-1;i>=0;i--)x.lineTo(w/2-S.lat.r[i]*R,Y(i));x.closePath();x.fillStyle=PAL[S.lat.c]+'99';x.fill();x.strokeStyle='#f4d27a';x.lineWidth=2;x.stroke();x.setLineDash([4,5]);x.beginPath();x.moveTo(w/2,8);x.lineTo(w/2,h-8);x.strokeStyle='#cdbd9f';x.stroke();x.setLineDash([]);
+ S.lat.r.forEach((r,i)=>{x.beginPath();x.arc(w/2+r*R,Y(i),9,0,7);x.fillStyle='#f4d27a';x.fill()});let k=null;const mv=e=>{const b=c.getBoundingClientRect();if(k==null)return;S.lat.r[k]=Math.max(.02,Math.min(1,Math.abs(e.clientX-b.left-w/2)/R));latDraw2();again()};
+ c.onpointerdown=e=>{const b=c.getBoundingClientRect(),y=e.clientY-b.top;k=S.lat.r.reduce((m,_,i)=>Math.abs(Y(i)-y)<Math.abs(Y(m)-y)?i:m,0);latK=k;c.setPointerCapture(e.pointerId);mv(e)};c.onpointermove=e=>{if(latK!=null){k=latK;mv(e)}};c.onpointerup=c.onpointercancel=()=>{latK=null;save();panel()}}
+let latK=null;const latDraw2=()=>latDraw();
+function edDraw(){const c=$('se');if(c)mini(c,S.ed,19)}
+function panel(){$('panel').innerHTML=`<div class="p">${V[S.tab]()}</div>`;document.querySelectorAll('.st canvas').forEach((c,i)=>mini(c,S.stamps[i],1));edDraw();latDraw();
+ const c=$('se');if(c){let ink=null;const f=e=>{const b=c.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*12),y=Math.floor((e.clientY-b.top)/b.height*12);if(x<0||y<0||x>11||y>11)return;const i=y*12+x;if(ink==null)ink=S.ed[i]==S.col?T:S.col;S.ed[i]=ink;edDraw()};c.onpointerdown=e=>{ink=null;c.setPointerCapture(e.pointerId);f(e)};c.onpointermove=e=>{if(ink!=null)f(e)};c.onpointerup=()=>{ink=null;save()}}again()}
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,L=S.lat;
+ if(d.col!=null){S.col=+d.col;if(S.tool=='m1'||S.tool=='m2'||S.tool=='m0')setTool('pen');if(S.tool=='er')setTool('pen')}else if(d.si!=null){S.si=+d.si;setTool('stamp')}
+ else if(b.id=='ss'){if(S.ed.every(v=>v==T))return;S.stamps.push(S.ed.slice());S.si=S.stamps.length-1;S.ed.fill(T);setTool('stamp')}else if(b.id=='sc')S.ed.fill(T);
+ else if(d.ps)S.pip.s=d.ps;else if(d.po!=null)S.pip.own[d.po]^=1;else if(d.pc!=null)S.pip.c=PAL[d.pc];else if(d.pd)S.pip.d=d.pd;
+ else if(d.fx)S.fx=S.fx.includes(d.fx)?S.fx.filter(k=>k!=d.fx):S.fx.concat(d.fx);
+ else if(d.lp){L.r=LAT[d.lp].slice();L.on=true}else if(d.ln)L.n=+d.ln;else if(d.lc!=null)L.c=+d.lc;else if(d.l2!=null)L.c2=+d.l2;else if(b.id=='lo')L.on=!L.on;
+ else if(b.id=='ns'){if(!S.note.t.trim()){toast('Nejdřív něco napiš');return}copy(`${S.note.k}: ${S.note.t.trim()}\n\nKostka: ${code()}`,'Zpráva je zkopírovaná');return}
+ else if(b.id=='cc'){copy(code(),'Kód je zkopírovaný');return}else if(b.id=='dmgo'){save();location.href=GAME+'/atelier.html?dm=1';return}
+ else if(b.id=='cl'){const q=JSON.stringify(S);snap();try{unpack($('ct').value);toast('Kód je načtený')}catch(e){un.pop();ub();Object.assign(S,JSON.parse(q));PAL=S.pal;toast('Kód nejde načíst. Musí být celý a začínat DMP1.');return}}
+ save();panel();paint()};
+$('panel').onpointerdown=e=>{if(e.target.id=='ci')snap()};
+$('panel').oninput=e=>{const v=e.target.value,i=e.target.id;if(i=='ci'){S.pal[S.col]=PAL[S.col]=v;document.querySelector(`[data-col="${S.col}"]`)?.style.setProperty('--c',v);paint()}if(i=='pi'){S.pip.c=v;paint()}if(i=='di')S.div=v;const f=i.split('-');if(f[0]=='F')S.F[f[1]][f[2]]=+v;if(f[0]=='C')S.F[f[1]].c=v;if(i=='pz'){S.pip.z=+v;paint()}if(i=='pn')S.pip.note=v;if(i=='lk')S.lat.k=+v;if(i=='lh')S.lat.h=+v;if(i=='lt')S.lat.t=+v;if(i=='nk')S.note.k=v;if(i=='nt')S.note.t=v;save();again()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;tabs();panel();save()}};
+$('tools').onclick=e=>{const b=e.target.closest('button');if(b){setTool(b.dataset.t);if(S.tool=='stamp'){S.tab='Razítka';tabs();panel()}paint()}};
+const bar=()=>{$('mir').setAttribute('aria-pressed',S.mir);$('pd').setAttribute('aria-pressed',S.pd);$('full').setAttribute('aria-pressed',S.full);$('sz').textContent='Tloušťka '+S.sz};
+$('full').onclick=()=>{S.full=!S.full;bar()};$('game').onclick=()=>{save();location.href=GAME+'/'};$('mir').onclick=()=>{S.mir=!S.mir;bar()};$('pd').onclick=()=>{S.pd=!S.pd;bar();paint()};$('sz').onclick=()=>{S.sz=S.sz%4+1;bar()};
+$('zi').onclick=()=>{S.zoom=Math.min(5,S.zoom*1.4);paint()};$('zo').onclick=()=>{S.zoom=Math.max(1,S.zoom/1.4);paint()};
+const after=()=>{ub();paint();save();panel()},undo=()=>{if(un.length){re.push(cur());back(un.pop());after()}},redo=()=>{if(re.length){un.push(cur());back(re.pop());after()}};
+$('undo').onclick=undo;$('redo').onclick=redo;$('new').onclick=()=>{snap();S.px=Array(W*H).fill(0);S.mk=Array(W*H).fill(0);toast('Čistá kostka. Vrátíš ji tlačítkem Zpět.');paint();save();again()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&(k=='z'||k=='y')){e.preventDefault();k=='y'||e.shiftKey?redo():undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;const t=TOOLS.find(t=>t[2].toLowerCase()==k);if(t){setTool(t[0]);paint()}});
+if(first&&!TOOLS.some(q=>q[0]==S.tool))S.tool='pen';if(!V[S.tab]||/[?&]dm=1/.test(location.search))S.tab=/dm=1/.test(location.search)?'Hotovo':'Barvy';
+setTool(S.tool);tabs();panel();bar();ub();paint();
+// běží Velké Do-Miss? (jen čtení, stejně jako ve starém Ateliéru)
+fetch('https://do-mi-oh-yeah-b85ca-default-rtdb.europe-west1.firebasedatabase.app/dm/c.json').then(q=>q.json()).then(c=>{if(c&&!c.done&&c.a===1&&typeof c.sub=='number'&&Date.now()<c.sub){DM=String(c.th||'').slice(0,80);if(S.tab=='Hotovo')panel()}}).catch(()=>{});
+const ro=new ResizeObserver(()=>paint());ro.observe($('desk'));requestAnimationFrame(frame);
+}</script></body></html>
