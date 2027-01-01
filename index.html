@@ -92,13 +92,15 @@ const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)),near=h=>{const e=PAL.in
 const hexS=a=>a.map(c=>typeof c=='number'?(c==T?'':PAL[c]||''):/^#[0-9a-f]{6}$/i.test(c)?c:'');
 const READY=ST.map(([,G])=>{const s=Array(144).fill(''),h=G.length,w=G[0].length;G.forEach((l,j)=>[...l].forEach((c,i)=>{if(c!='.')s[(j+((12-h)>>1))*12+i+((12-w)>>1)]=c=='#'?PAL0[14]:'#'+SC[c]}));return s});
 // ---------- výchozí obrázek: západ slunce nad mořem ----------
-// dřívější ukázková kresba: nová kostka je teď úplně čistá, aby nikdo nepřihlásil předlohu. Kdo ji má ještě uloženou a nic na ní nezměnil, dostane taky čistou
+// (Karel 2. 1. 2027) od konce lednové sezóny (neděle 31. 1. 2027 ve 20:00) je nová kostka úplně čistá, aby nikdo nepřihlásil předlohu, a prázdná nejde odeslat.
+// Kdo má tou dobou uloženou předlohu a nic na ní nezměnil, dostane taky čistou; rozkreslené kostky zůstávají. Do té doby se nemění nic
+const CISTA=Date.now()>=Date.parse('2027-01-31T20:00:00+01:00');
 function sample(){const p=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let c=y<8?29:y<14?28:y<20?7:y<26?11:y<32?10:0;const d=Math.hypot(x-16,y-24);if(d<8)c=d<6?13:14;
  if(y>=32){const w=Math.sin(x*.6+y*1.1)*1.2+(y-32);c=w<5?24:w<14?25:26;if(Math.abs(x-16)<7-(y-32)*.2&&(y+(x>>2))%4==0)c=14;if((x*7+y*5)%31==0)c=23}
  if(y>=22&&y<32&&x>=20&&x<20+(y-22)*.7)c=1;if(y>=31&&y<34&&x>17-(33-y)&&x<27+(33-y))c=31;p.push(c)}return p}
-const S={px:Array(W*H).fill(0),mk:Array(W*H).fill(0),pal:PAL0.slice(),div:'#2a1d12',full:false,own:0,msg:'',
+const S={px:CISTA?Array(W*H).fill(0):sample(),mk:Array(W*H).fill(0),pal:PAL0.slice(),div:CISTA?'#2a1d12':'#fff7e0',full:false,own:0,msg:'',
  F:{l:{sp:.5,w:.16,a:28,s:.45,c:'#ffffff'},t:{sp:1.2,s:.95,c:'#fff6d0'},z:{sp:.7,s:.65,c:'#ff8a30'},j:{n:3,sp:1,c:'#bfe0ff'}},col:14,tool:'pen',mir:false,sz:1,zoom:1,pd:true,tab:'Efekty',stamps:READY,si:0,ed:Array(144).fill(T),
- pip:{c:'#2a1d12',s:'kruh',z:3,d:'Nic, jen být',note:'',own:Array(49).fill(0)},fx:[],lat:{on:false,r:LAT.Čaroděj.slice(),c:29,c2:14,n:24,k:1,h:1,t:12},note:{k:'Nový efekt',t:''}};
+ pip:{c:CISTA?'#2a1d12':'#fff7e0',s:'kruh',z:3,d:'Nic, jen být',note:'',own:Array(49).fill(0)},fx:CISTA?[]:['lesk'],lat:{on:false,r:LAT.Čaroděj.slice(),c:29,c2:14,n:24,k:1,h:1,t:12},note:{k:'Nový efekt',t:''}};
 // ---------- kód kostky DMP1 (stejný čte hra v prem.js; co hra ještě neumí, je navíc v poli x a hra ho přeskočí) ----------
 const AB='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefg',KEY={lesk:'l',trpyt:'t',zar:'z',jiskry:'j'},hx=c=>/^#?[0-9a-f]{6}$/i.test(c)?(c[0]=='#'?c:'#'+c):null;
 const rle=a=>{let o='',i=0;while(i<a.length){let n=1;while(i+n<a.length&&a[i+n]===a[i])n++;o+=(n>1?n:'')+AB[a[i]];i+=n}return o};
@@ -124,9 +126,9 @@ const PART=['px','mk','pal','div','msg','F','pip','fx','lat'],copyOf=o=>JSON.par
 let first=true,lat0=null;
 try{if(localStorage.getItem('at_cast')=='s')M='s'}catch(e){}if(/[?&]dm=1/.test(location.search))M='s';
 try{first=!localStorage.getItem('atelier2');const s=JSON.parse(localStorage.getItem('atelier2')||'null');if(s){if(Array.isArray(s.stamps))S.stamps=READY.concat(s.stamps.filter(a=>Array.isArray(a)&&a.length==144).map(hexS));if(Array.isArray(s.lat?.r))lat0={...s.lat,on:false};S.own=s.own|0;for(const k of['col','tool','tab','note','sz'])if(s[k]!=null)S[k]=s[k]}}catch(e){}
-function loadM(){Object.assign(S,copyOf(DEF));PAL=S.pal;if(lat0)S.lat=copyOf(lat0);try{const s=localStorage.getItem(KEYM[M]);if(s){unpack(s);if(rle(S.px)==rle(sample())){Object.assign(S,copyOf(DEF));PAL=S.pal}}}catch(e){Object.assign(S,copyOf(DEF));PAL=S.pal}if(M=='s')plain()}
+function loadM(){Object.assign(S,copyOf(DEF));PAL=S.pal;if(lat0)S.lat=copyOf(lat0);try{const s=localStorage.getItem(KEYM[M]);if(s){unpack(s);if(CISTA&&rle(S.px)==rle(sample())){Object.assign(S,copyOf(DEF));PAL=S.pal}}}catch(e){Object.assign(S,copyOf(DEF));PAL=S.pal}if(M=='s')plain()}
 // prázdná kostka: jedna barva po celé ploše
-const blank=()=>S.px.every(v=>v==S.px[0]);
+const blank=()=>CISTA&&S.px.every(v=>v==S.px[0]);
 loadM();
 const save=()=>{try{localStorage.setItem(KEYM[M],code());localStorage.setItem('at_cast',M);localStorage.setItem('atelier2',JSON.stringify({stamps:S.stamps.slice(READY.length),lat:M=='p'?S.lat:rest.p?rest.p.q.lat:lat0,own:S.own,col:S.col,tool:S.tool,tab:S.tab,note:S.note,sz:S.sz}))}catch(e){}};
 let un=[],re=[],prev=null,box=null,ang=.5;
