@@ -17,7 +17,8 @@ button[aria-pressed=true]{background:var(--gold);color:#1d1611;border-color:var(
 header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}header h1{white-space:nowrap}
 #cast{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:280px;margin:0 auto 0 8px;background:#120d09;border:1px solid var(--line);border-radius:14px;padding:4px}
 #cast button{border:0;background:none;border-radius:10px;font-size:18px;line-height:1;padding:6px 4px;white-space:nowrap}#cast button[aria-pressed=true]{background:#4a3a2a;color:var(--ink);box-shadow:inset 0 0 0 2px var(--dim)}
-#sub{padding:8px 16px 0;font-size:14px;color:var(--dim)}.mo{display:none}
+#sub{padding:8px 16px 0;font-size:14px;color:var(--dim)}
+#tema{margin:10px 16px 0;padding:8px 14px 10px;border:2px solid #f0c75a;border-radius:14px;background:#33230c;text-align:center}#tema[hidden]{display:none}#tema small{display:block;font-size:13px;color:#f0c75a}#tema b{display:block;font-size:24px;line-height:1.2;color:#fff3d2;overflow-wrap:anywhere}.mo{display:none}
 #dbar{order:9;margin-left:14px}#done{display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#ffe49a,#f0bd4a);color:#1d1611;border:0;font-size:21px;line-height:1;min-height:54px;padding:4px 24px;border-radius:16px;box-shadow:0 4px 0 #a87a1c;white-space:nowrap}
 #done svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}#done[aria-pressed=true]{background:var(--card);color:var(--gold);box-shadow:inset 0 0 0 2px var(--gold)}
 @media(min-width:680px) and (max-width:1120px){header{gap:6px}header h1{font-size:19px}#cast{width:232px;margin-left:2px}#cast button{font-size:16px}#dbar{margin-left:auto}#done{font-size:18px;padding:4px 14px}header .de{display:none}header .mo{display:inline}}
@@ -50,7 +51,7 @@ textarea,select{width:100%;background:#1d1611;border:1px solid var(--line);borde
 <header><button id="game">‹ Hra</button><h1>Do-Mi-No Ateliér</h1><div id="cast" role="group" aria-label="Část Ateliéru"><button data-m="s">🎨 Soutěž</button><button data-m="p">💎 Prémiovky</button></div>
 <button id="undo" aria-label="Zpět"><span class="de">Zpět</span><span class="mo">↶</span></button><button id="redo" aria-label="Znovu"><span class="de">Znovu</span><span class="mo">↷</span></button><button id="new" aria-label="Čistá kostka">Čistá<span class="de"> kostka</span></button>
 <div id="dbar"><button id="done"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13l5 5L20 6"/></svg><span></span></button></div></header>
-<p id="sub"></p>
+<p id="tema" hidden><small>Téma Velkého Do-Miss</small><b></b></p><p id="sub"></p>
 <main>
 <div id="tools" role="toolbar" aria-label="Nástroje"></div>
 <section aria-label="Plátno"><div id="desk"><canvas id="cv" aria-label="Kreslicí plátno 32 × 64 bodů"></canvas></div>
@@ -95,6 +96,8 @@ const READY=ST.map(([,G])=>{const s=Array(144).fill(''),h=G.length,w=G[0].length
 // (Karel 2. 1. 2027) od konce lednové sezóny (neděle 31. 1. 2027 ve 20:00) je nová kostka úplně čistá, aby nikdo nepřihlásil předlohu, a prázdná nejde odeslat.
 // Kdo má tou dobou uloženou předlohu a nic na ní nezměnil, dostane taky čistou; rozkreslené kostky zůstávají. Do té doby se nemění nic
 const CISTA=Date.now()>=Date.parse('2027-01-31T20:00:00+01:00');
+// téma kola říká hra (functions/atelier, op th); když neodpoví, nic se neukáže
+let TEMA='';fetch(GAME+'/.netlify/functions/atelier',{method:'POST',headers:{'content-type':'application/json'},body:'{"op":"th"}'}).then(r=>r.json()).then(j=>{if(j&&j.ok&&typeof j.th=='string'&&j.th){TEMA=j.th.slice(0,40);$('tema').querySelector('b').textContent=TEMA;$('tema').hidden=M!='s'}}).catch(()=>{});
 function sample(){const p=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let c=y<8?29:y<14?28:y<20?7:y<26?11:y<32?10:0;const d=Math.hypot(x-16,y-24);if(d<8)c=d<6?13:14;
  if(y>=32){const w=Math.sin(x*.6+y*1.1)*1.2+(y-32);c=w<5?24:w<14?25:26;if(Math.abs(x-16)<7-(y-32)*.2&&(y+(x>>2))%4==0)c=14;if((x*7+y*5)%31==0)c=23}
  if(y>=22&&y<32&&x>=20&&x<20+(y-22)*.7)c=1;if(y>=31&&y<34&&x>17-(33-y)&&x<27+(33-y))c=31;p.push(c)}return p}
@@ -304,7 +307,7 @@ $('undo').onclick=undo;$('redo').onclick=redo;$('new').onclick=()=>{ph=null;snap
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&(k=='z'||k=='y')){e.preventDefault();k=='y'||e.shiftKey?redo():undo();return}if(e.ctrlKey||e.metaKey||e.altKey)return;const t=toolL().find(t=>t[2].toLowerCase()==k);if(t&&!ph){setTool(t[0]);paint()}});
 // přepnutí mezi soutěží a prémiovkami: kresba i kroky Zpět druhé části počkají
 function cast(){if(!toolL().some(q=>q[0]==S.tool))S.tool='pen';if(!tabL().includes(S.tab))S.tab=M=='p'&&first?'Efekty':'Barvy';
- document.querySelectorAll('#cast button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==M));$('sub').textContent=M=='s'?'Velké Do-Miss: stejné plátno pro všechny, žádné efekty. Rozhodne jen tvoje ruka.':'Kostky za diamanty. Tady můžeš efektně i s efekty.';$('done').lastChild.textContent=M=='s'?'Hotovo, přihlásit':'Hotovo, poslat';
+ document.querySelectorAll('#cast button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==M));$('sub').textContent=M=='s'?'Velké Do-Miss: stejné plátno pro všechny, žádné efekty. Rozhodne jen tvoje ruka.':'Kostky za diamanty. Tady můžeš efektně i s efekty.';$('done').lastChild.textContent=M=='s'?'Hotovo, přihlásit':'Hotovo, poslat';$('tema').hidden=M!='s'||!TEMA;
  setTool(S.tool);tabs();panel();bar();ub();paint()}
 $('cast').onclick=e=>{const m=e.target.closest('button')?.dataset.m;if(!m||m==M)return;if(ph){toast('Nejdřív dej fotku na kostku, nebo ji zruš');return}save();rest[M]={q:take(),un,re};M=m;const o=rest[m];if(o){Object.assign(S,o.q);PAL=S.pal;un=o.un;re=o.re}else{loadM();un=[];re=[]}cast();save()};
 $('done').onclick=()=>{if(ph){toast('Nejdřív dej fotku na kostku, nebo ji zruš');return}if(blank()){toast('Kostka je zatím čistá. Nejdřív na ni něco nakresli.');return}S.tab='Hotovo';tabs();panel();$('panel').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})};
